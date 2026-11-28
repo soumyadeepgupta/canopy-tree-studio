@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Canopy Tree Studio in your research, please cite it as below."
+title: "Canopy Tree Studio"
+abstract: "A free, colourful phylogenetic tree viewer that runs entirely in the web browser."
+type: software
+authors:
+  - family-names: "GUPTA"
+    given-names: "SOUMYADEEP"
+    # orcid: "https://orcid.org/0000-0002-8303-4251"
+version: "1.0.0"
+date-released: "2026-11-28"
+license: MIT
+repository-code: "https://github.com/soumyadeepgupta/canopy-tree-studio"
+url: "https://soumyadeepgupta.github.io/canopy-tree-studio/"
+keywords:
+  - phylogenetics
+  - phylogenetic tree
+  - tree visualization
+  - Newick
+  - NEXUS
