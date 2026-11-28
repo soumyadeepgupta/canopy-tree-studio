@@ -42,7 +42,8 @@ Offline: download `index.html` and open it in Chrome, Safari, Edge or Firefox. O
 
 If Canopy Tree Studio helped your research, please cite it. GitHub shows a **Cite this repository** button built from [`CITATION.cff`](CITATION.cff).
 
-[![DOI](https://zenodo.org/badge/github/1475191235.svg)](https://doi.org/10.5281/zenodo.24618952)
+[![DOI](https://zenodo.org/badge/github/1475191235.svg)]
+(https://doi.org/10.5281/zenodo.24618952)
 
 ## Licence
 
