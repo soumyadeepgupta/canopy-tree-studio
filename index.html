@@ -13,6 +13,14 @@
 <title>Canopy Tree Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22cg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238a5cff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234b1fd1%22/%3E%3C/linearGradient%3E%3CradialGradient%20id%3D%22ch%22%20cx%3D%22.5%22%20cy%3D%22.36%22%20r%3D%22.56%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%22.18%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22url%28%23cg%29%22/%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22url%28%23ch%29%22/%3E%3Cpath%20d%3D%22M256%2C466L256.0%2C328.0%20M256.0%2C328.0L180.6%2C297.1%20M180.6%2C297.1L112.9%2C308.4%20M112.9%2C308.4L63.7%2C324.9%20M112.9%2C308.4L96.6%2C259.2%20M180.6%2C297.1L198.3%2C230.8%20M198.3%2C230.8L150.9%2C209.9%20M198.3%2C230.8L219.3%2C183.4%20M256.0%2C328.0L331.4%2C297.1%20M331.4%2C297.1L313.7%2C230.8%20M313.7%2C230.8L292.7%2C183.4%20M313.7%2C230.8L361.1%2C209.9%20M331.4%2C297.1L399.1%2C308.4%20M399.1%2C308.4L415.4%2C259.2%20M399.1%2C308.4L448.3%2C324.9%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2219%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2263.7%22%20cy%3D%22324.9%22%20r%3D%2222%22%20fill%3D%22%23ff5c8a%22/%3E%3Ccircle%20cx%3D%2296.6%22%20cy%3D%22259.2%22%20r%3D%2222%22%20fill%3D%22%23ff8a3d%22/%3E%3Ccircle%20cx%3D%22150.9%22%20cy%3D%22209.9%22%20r%3D%2222%22%20fill%3D%22%23ffc83d%22/%3E%3Ccircle%20cx%3D%22219.3%22%20cy%3D%22183.4%22%20r%3D%2222%22%20fill%3D%22%239be15d%22/%3E%3Ccircle%20cx%3D%22292.7%22%20cy%3D%22183.4%22%20r%3D%2222%22%20fill%3D%22%233ee0b0%22/%3E%3Ccircle%20cx%3D%22361.1%22%20cy%3D%22209.9%22%20r%3D%2222%22%20fill%3D%22%233cc8f5%22/%3E%3Ccircle%20cx%3D%22415.4%22%20cy%3D%22259.2%22%20r%3D%2222%22%20fill%3D%22%237f8cff%22/%3E%3Ccircle%20cx%3D%22448.3%22%20cy%3D%22324.9%22%20r%3D%2222%22%20fill%3D%22%23e879f9%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6a3fe0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12101c" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Canopy">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -1099,6 +1107,39 @@ syncControls();initDl();
 let restored=false;
 try{const s=JSON.parse(localStorage.getItem("canopy.tree")||"null");if(s&&s.t){root=relink(des(s.t));legend=s.legend||[];each(root,n=>{NEXT=Math.max(NEXT,(n.id||0)+1)});each(root,n=>{if(!n.id)n.id=NEXT++});restored=true;$("#loadMsg").textContent="Reopened your last tree."}}catch(e){}
 if(restored){afterChange();requestAnimationFrame(fit)}else{loadText(EXAMPLE,"example tree (insect orders; illustrative values, not a published phylogeny)");requestAnimationFrame(fit)}
+})();
+</script>
+
+<script>
+/* Installable app: service worker, update prompt, and OS file-opening. */
+(function(){
+  if("launchQueue" in window && "files" in LaunchParams.prototype){
+    launchQueue.setConsumer(async params=>{
+      if(!params.files||!params.files.length)return;
+      try{ readFile(await params.files[0].getFile()); }
+      catch(e){ console.warn("Launch file could not be read:",e); }
+    });
+  }
+  if(!("serviceWorker" in navigator))return;
+  addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      reg.addEventListener("updatefound",()=>{
+        const sw=reg.installing; if(!sw)return;
+        sw.addEventListener("statechange",()=>{
+          if(sw.state!=="installed"||!navigator.serviceWorker.controller)return;
+          const bar=document.createElement("div");
+          bar.setAttribute("role","status");
+          bar.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:12px;align-items:center;background:var(--accent);color:var(--on-accent);padding:9px 14px;border-radius:10px;font:500 13px var(--body);box-shadow:0 6px 24px rgba(0,0,0,.28)";
+          bar.textContent="A new version of Canopy is available.";
+          const b=document.createElement("button");
+          b.textContent="Reload";
+          b.style.cssText="background:var(--surface);color:var(--accent);border:0;border-radius:7px;padding:4px 11px;font:600 13px var(--body);cursor:pointer";
+          b.onclick=()=>{sw.postMessage("SKIP_WAITING");location.reload()};
+          bar.appendChild(b); document.body.appendChild(bar);
+        });
+      });
+    }).catch(e=>console.warn("Service worker registration failed:",e));
+  });
 })();
 </script>
 

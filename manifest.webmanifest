@@ -1,0 +1,29 @@
+{
+  "id": "/canopy-tree-studio/",
+  "name": "Canopy Tree Studio",
+  "short_name": "Canopy",
+  "description": "A free, colourful phylogenetic tree viewer that runs in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f5f3fb",
+  "theme_color": "#6a3fe0",
+  "categories": ["education", "science", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "text/plain": [".nwk", ".newick", ".tre", ".tree", ".treefile", ".contree", ".nex", ".nexus", ".nxs", ".phy", ".trees"]
+      },
+      "launch_type": "single-client"
+    }
+  ]
+}

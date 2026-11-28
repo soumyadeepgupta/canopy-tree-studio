@@ -34,9 +34,13 @@
 
 ## Using it
 
-Online: open the link above.
+**Online** — open the link above. Nothing to install.
 
-Offline: download `index.html` and open it in Chrome, Safari, Edge or Firefox. Open the file directly, not inside a preview window, so that exports can be saved.
+**Install it as an app** (optional) — Canopy is a Progressive Web App, so the browser can keep it as a standalone window with its own icon. In Chrome or Edge, open the app and click the install icon at the right of the address bar; on a Mac, Safari's **File → Add to Dock**; on a phone, **Add to Home Screen**. Once installed it opens without a browser bar, works with no network connection, and registers `.nwk`, `.tre`, `.treefile` and `.nex` files so you can open a tree straight from your file manager.
+
+**Offline without installing** — download `index.html` and open it in Chrome, Safari, Edge or Firefox. Open the file directly, not inside a preview window, so that exports can be saved.
+
+Whichever route you take, trees are parsed and drawn in your browser. Nothing is uploaded to a server.
 
 ## Citing
 
