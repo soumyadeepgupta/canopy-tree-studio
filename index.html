@@ -38,11 +38,64 @@ html,body{margin:0}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:13.5px;line-height:1.45;overflow:hidden}
-.app{height:100%;display:grid;grid-template-rows:auto 1fr;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-header.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
-.logo svg{width:32px;height:32px;filter:drop-shadow(0 2px 6px rgb(106 63 224 / .35))}
-.stats{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+header.bar{display:flex;align-items:center;gap:12px 20px;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(100deg,var(--accent-soft),var(--surface) 55%);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 420px}
+.brand>svg{width:58px;height:58px;flex:none;filter:drop-shadow(0 4px 10px rgb(106 63 224 / .35))}
+.brand-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.brand h1{margin:0;font-family:var(--display);font-weight:800;font-size:1.45rem;letter-spacing:-.015em;line-height:1.1}
+.brand .tagline{margin:0;font-weight:600;color:var(--accent);font-size:13.5px}
+.brand .feats{margin:0;color:var(--muted);font-size:12.5px}
+.brand .citeline{margin:2px 0 0;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.brand .citeline a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+.brand .citeline a:hover{color:var(--accent);border-color:var(--accent)}
+.brand .citeline .sep{color:var(--line)}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-weight:600;font-size:12px}
+.linkbtn:hover{text-decoration:underline}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-left:auto}
+.viewtabs{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.viewtabs button{all:unset;cursor:pointer;padding:6px 14px;border-radius:8px;font-weight:600;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.viewtabs button svg{width:15px;height:15px}
+.viewtabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.workspace{display:grid;min-height:0}
+.workspace>*{grid-area:1/1;min-height:0}
+footer.foot{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;padding:7px 16px calc(7px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--muted)}
+footer.foot .safe{display:inline-flex;align-items:center;gap:6px;color:var(--fg);font-weight:500}
+footer.foot .safe svg{width:14px;height:14px;color:#2a9d8f}
+/* guide */
+.guide{overflow-y:auto;background:var(--bg)}
+.guide-in{max-width:1080px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:start}
+.toc{position:sticky;top:16px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.toc strong{font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:7px;border-left:2px solid transparent}
+.toc a:hover{color:var(--accent);background:var(--accent-soft)}
+.gdoc{display:flex;flex-direction:column;gap:18px;min-width:0}
+.gdoc section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;scroll-margin-top:16px}
+.gdoc h2{margin:0 0 10px;font-family:var(--display);font-size:1.15rem;display:flex;align-items:center;gap:10px;text-wrap:balance}
+.gdoc h2 .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.gdoc h2 .ic svg{width:16px;height:16px}
+.gdoc h3{margin:14px 0 6px;font-size:13px;font-weight:700}
+.gdoc p,.gdoc li{max-width:70ch;color:var(--fg)}
+.gdoc p{margin:0 0 8px}
+.gdoc ul,.gdoc ol{margin:0 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.gdoc .lead{font-size:14.5px;color:var(--muted)}
+.gdoc code,.gdoc pre{font-family:var(--mono);font-size:12px;background:var(--sunk);border-radius:6px}
+.gdoc code{padding:1px 5px}
+.gdoc pre{padding:10px 12px;overflow-x:auto;margin:0 0 8px;white-space:pre}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface);white-space:nowrap}
+.steps{counter-reset:st;list-style:none;padding-left:0!important}
+.steps li{counter-increment:st;position:relative;padding-left:36px;min-height:26px}
+.steps li::before{content:counter(st);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:12px;display:grid;place-items:center}
+.gtable{width:100%;border-collapse:collapse;font-size:13px;min-width:0}
+.gtable td,.gtable th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.gtable th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.gtable-wrap{overflow-x:auto;margin-bottom:12px}
+.note{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:13px}
+.citebox{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.citebox p{flex:1 1 300px;margin:0;font-family:var(--mono);font-size:12px;background:var(--sunk);padding:10px 12px;border-radius:8px;user-select:all}
+.dotkey{display:inline-flex;gap:12px;flex-wrap:wrap;font-size:12.5px}
+.dotkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .chip{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
 .chip b{color:var(--fg);font-weight:600}
 .main{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:0}
@@ -135,6 +188,12 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
   .panel{max-height:46vh}
   .stage{height:72vh}
   .search{flex:1 1 100%;margin-left:0}
+  .hdr-right{align-items:flex-start;margin-left:0;width:100%}
+  .stats{justify-content:flex-start}
+  .workspace{display:block}
+  .guide-in{grid-template-columns:1fr}
+  .toc{position:static;flex-direction:row;flex-wrap:wrap}
+  .brand>svg{width:46px;height:46px}
 }
 </style>
 
@@ -142,14 +201,31 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
 <body>
 <div class="app">
   <header class="bar">
-    <div class="logo">
+    <div class="brand">
       <svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg-cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5cff"/><stop offset="1" stop-color="#4b1fd1"/></linearGradient><radialGradient id="lg-ch" cx=".5" cy=".36" r=".56"><stop offset="0" stop-color="#ffffff" stop-opacity=".18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="116" fill="url(#lg-cg)"/><rect width="512" height="512" rx="116" fill="url(#lg-ch)"/><path d="M256,466L256.0,328.0 M256.0,328.0L180.6,297.1 M180.6,297.1L112.9,308.4 M112.9,308.4L63.7,324.9 M112.9,308.4L96.6,259.2 M180.6,297.1L198.3,230.8 M198.3,230.8L150.9,209.9 M198.3,230.8L219.3,183.4 M256.0,328.0L331.4,297.1 M331.4,297.1L313.7,230.8 M313.7,230.8L292.7,183.4 M313.7,230.8L361.1,209.9 M331.4,297.1L399.1,308.4 M399.1,308.4L415.4,259.2 M399.1,308.4L448.3,324.9" fill="none" stroke="#ffffff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><circle cx="63.7" cy="324.9" r="22" fill="#ff5c8a"/><circle cx="96.6" cy="259.2" r="22" fill="#ff8a3d"/><circle cx="150.9" cy="209.9" r="22" fill="#ffc83d"/><circle cx="219.3" cy="183.4" r="22" fill="#9be15d"/><circle cx="292.7" cy="183.4" r="22" fill="#3ee0b0"/><circle cx="361.1" cy="209.9" r="22" fill="#3cc8f5"/><circle cx="415.4" cy="259.2" r="22" fill="#7f8cff"/><circle cx="448.3" cy="324.9" r="22" fill="#e879f9"/></svg>
-      Canopy Tree Studio
+      <div class="brand-text">
+        <h1 data-app="name">Canopy Tree Studio</h1>
+        <p class="tagline">Phylogenetic tree viewer and figure maker</p>
+        <p class="feats">Rectangular · Circular · Unrooted layouts · Clade colouring · Support values · SVG/PNG export</p>
+        <p class="citeline">
+          <span>Citation: <span data-app="citeShort"></span></span><span class="sep">·</span>
+          <span data-app="version"></span><span class="sep">·</span>
+          <a data-app="githubLink" target="_blank" rel="noopener"></a><span class="sep">·</span>
+          <button type="button" class="linkbtn" id="copyCite">Copy citation</button>
+        </p>
+      </div>
     </div>
-    <div class="stats" id="stats"></div>
+    <div class="hdr-right">
+      <div class="viewtabs" role="tablist" aria-label="Section">
+        <button type="button" role="tab" id="tabStudio" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4M7 6v12M7 6h7M7 18h12M14 3v6M14 3h6M14 9h6"/></svg>Studio</button>
+        <button type="button" role="tab" id="tabGuide" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6M9 11h6"/></svg>Instructions</button>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
   </header>
 
-  <div class="main">
+  <div class="workspace">
+  <div class="main" id="studioView">
     <aside class="rail">
       <div class="tabs" role="tablist">
         <button role="tab" data-tab="open" aria-selected="true">Open</button>
@@ -174,6 +250,7 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
         <div class="grp">
           <h3>How to use</h3>
           <p class="hint">Click any branch to select that clade, then colour it, highlight it, collapse it, reroot on it or rotate it. Scroll to zoom, drag to pan. <kbd>F</kbd> fits the tree, <kbd>Ctrl/⌘ Z</kbd> undoes.</p>
+          <button class="btn block" type="button" id="openGuide">Read the full instructions</button>
         </div>
       </section>
 
@@ -300,9 +377,168 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
       <div class="empty" id="empty" hidden><div><h2>No tree loaded</h2><p class="hint">Open a Newick or NEXUS file, paste a tree, or load the example from the Open tab.</p></div></div>
     </div>
   </div>
+  <section class="guide" id="guideView" hidden aria-label="Instructions">
+    <div class="guide-in">
+      <nav class="toc" aria-label="Contents">
+        <strong>Contents</strong>
+        <a href="#g-start">Quick start</a>
+        <a href="#g-open">Opening trees</a>
+        <a href="#g-nav">Moving around</a>
+        <a href="#g-clades">Editing clades</a>
+        <a href="#g-layout">Layouts</a>
+        <a href="#g-labels">Labels and support</a>
+        <a href="#g-colour">Colouring tips</a>
+        <a href="#g-export">Exporting figures</a>
+        <a href="#g-cite">Citing</a>
+        <a href="#g-faq">Troubleshooting</a>
+      </nav>
+      <div class="gdoc">
+        <section id="g-start">
+          <h2><span class="ic" style="background:#6a3fe0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9z"/></svg></span>Quick start</h2>
+          <p class="lead">From a tree file to a publication figure in a few minutes.</p>
+          <ol class="steps">
+            <li><b>Open a tree.</b> In the Studio, use the <b>Open</b> panel: drop a file, choose one, or paste Newick text and press <b>Load tree</b>.</li>
+            <li><b>Root it.</b> Press <b>Midpoint root</b> in the toolbar, or click the outgroup's branch and choose <b>Root here</b>.</li>
+            <li><b>Tidy it.</b> Press <b>Ladderize</b> so clades are ordered by size.</li>
+            <li><b>Choose a layout</b> in the <b>Layout</b> panel: rectangular, slanted, circular or unrooted.</li>
+            <li><b>Colour clades.</b> Click a branch, then pick a colour, a background highlight or a clade label in the card that appears.</li>
+            <li><b>Show support</b> in the <b>Labels</b> panel, as numbers or coloured dots, with a minimum threshold.</li>
+            <li><b>Export</b> from the <b>Export</b> panel as SVG (editable) or PNG (3× resolution).</li>
+          </ol>
+        </section>
+
+        <section id="g-open">
+          <h2><span class="ic" style="background:#2a9d8f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6l2 3h8v13H4z"/></svg></span>Opening trees</h2>
+          <div class="gtable-wrap"><table class="gtable">
+            <tr><th>Program</th><th>Typical file</th><th>What is read</th></tr>
+            <tr><td>IQ-TREE</td><td><code>.treefile</code>, <code>.contree</code></td><td>Branch lengths; UFBoot, or SH-aLRT/UFBoot pairs such as <code>85.2/99</code></td></tr>
+            <tr><td>RAxML / RAxML-NG</td><td><code>.bestTree</code>, <code>.support</code></td><td>Branch lengths and bootstrap values</td></tr>
+            <tr><td>MrBayes</td><td><code>.con.tre</code></td><td>NEXUS translate table, posterior probabilities</td></tr>
+            <tr><td>BEAST / TreeAnnotator</td><td><code>.tree</code>, <code>.nex</code></td><td>NEXUS, <code>[&amp;posterior=…]</code> annotations</td></tr>
+            <tr><td>MEGA, PhyML, FastTree</td><td><code>.nwk</code>, <code>.tre</code></td><td>Standard Newick</td></tr>
+          </table></div>
+          <p>If a file holds several trees (for example bootstrap replicates), the first tree is opened. Names in single quotes, with spaces or punctuation, are read correctly.</p>
+          <p>A pasted tree looks like this:</p>
+          <pre>((Apis_mellifera:0.12,Bombus_terrestris:0.10)98:0.04,Vespa_crabro:0.21);</pre>
+          <p class="note">Your last tree and settings are remembered in this browser, so the Studio reopens where you left off.</p>
+        </section>
+
+        <section id="g-nav">
+          <h2><span class="ic" style="background:#457b9d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg></span>Moving around</h2>
+          <div class="gtable-wrap"><table class="gtable">
+            <tr><th>Action</th><th>How</th></tr>
+            <tr><td>Zoom</td><td>Scroll wheel or trackpad pinch; <kbd>+</kbd> and <kbd>−</kbd>; the toolbar buttons</td></tr>
+            <tr><td>Pan</td><td>Click and drag the background</td></tr>
+            <tr><td>Fit the whole tree</td><td><kbd>F</kbd> or <b>Fit</b></td></tr>
+            <tr><td>Undo</td><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd> or <b>Undo</b></td></tr>
+            <tr><td>Deselect</td><td><kbd>Esc</kbd>, or click empty space</td></tr>
+            <tr><td>Find tips</td><td>Type in <b>Find tips</b>; matches are highlighted in yellow</td></tr>
+          </table></div>
+        </section>
+
+        <section id="g-clades">
+          <h2><span class="ic" style="background:#e63946"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 18h8M6 16V9a3 3 0 0 1 3-3h7"/></svg></span>Editing clades</h2>
+          <p>Click any branch to select the clade below it. A card opens at the bottom left with these tools:</p>
+          <ul>
+            <li><b>Colour</b>: colours the branches and tip names of the whole clade.</li>
+            <li><b>Highlight</b>: shades the clade with a soft background. Click the same swatch again to remove it.</li>
+            <li><b>Clade label</b>: type a name, such as <i>Aculeata</i>, to draw a labelled bar beside the clade.</li>
+            <li><b>Collapse</b>: replaces the clade with a triangle showing how many tips it holds.</li>
+            <li><b>Rotate</b>: swaps the order of the clade's children.</li>
+            <li><b>Root here</b>: reroots the tree on this branch, for example on your outgroup.</li>
+            <li><b>Select parent</b>: moves one step towards the root, to select a bigger clade.</li>
+          </ul>
+          <p>Whole-tree tools in the <b>Layout</b> panel: <b>Midpoint root</b> (needs branch lengths), <b>Ladderize</b> up or down, and <b>Expand all</b>.</p>
+        </section>
+
+        <section id="g-layout">
+          <h2><span class="ic" style="background:#f4a261"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12l7 5"/></svg></span>Layouts</h2>
+          <ul>
+            <li><b>Rectangle</b>: the classic phylogram, best for reading names and support.</li>
+            <li><b>Slanted</b>: a cladogram look with diagonal branches.</li>
+            <li><b>Circular</b>: fits large trees on one page. <b>Circle opening</b> leaves a gap, and <b>Rotate</b> turns it.</li>
+            <li><b>Unrooted</b>: a radial network, useful before choosing a root.</li>
+          </ul>
+          <p>Turn off <b>Use branch lengths</b> to draw a cladogram with tips lined up. <b>Align tip labels</b> keeps real branch lengths and adds dotted guide lines to the names. <b>Tree width</b> and <b>Tip spacing</b> stretch the tree.</p>
+        </section>
+
+        <section id="g-labels">
+          <h2><span class="ic" style="background:#9b5de5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span>Labels and support</h2>
+          <ul>
+            <li>Tip names: change the size, set <b>Italic</b> for species names, and show underscores as spaces.</li>
+            <li>Support as <b>Numbers</b> or <b>Coloured dots</b>. <span class="dotkey"><span><i style="background:#2a9d8f"></i>≥95</span><span><i style="background:#8ac926"></i>80–94</span><span><i style="background:#f4a261"></i>60–79</span><span><i style="background:#e63946"></i>&lt;60</span></span></li>
+            <li><b>Only show at least</b> hides weak values. Posteriors from 0 to 1 are treated as 0–100%. For pairs like <code>85/99</code> the last number is used.</li>
+            <li><b>Round support values</b> turns <code>76.0/71</code> into <code>76/71</code>.</li>
+            <li><b>Branch lengths on branches</b> prints each length, with a chosen number of decimals.</li>
+          </ul>
+          <p class="note"><b>Numbers never overlap.</b> When two would collide, the less important one moves or is hidden, and the Labels panel says how many were hidden. To show more, raise <b>Tip spacing</b> or lower <b>Number size</b>.</p>
+        </section>
+
+        <section id="g-colour">
+          <h2><span class="ic" style="background:#f15bb5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="2"/><circle cx="15" cy="7" r="2"/><circle cx="17" cy="13" r="2"/><path d="M12 21a9 9 0 1 1 9-9c0 3-3 3-5 3h-2a2 2 0 0 0-1 4c1 1 0 2-1 2z"/></svg></span>Colouring tips</h2>
+          <h3>Automatically</h3>
+          <p><b>By first word</b> groups tips by genus (<code>Apis_mellifera</code> → <i>Apis</i>). <b>By text before _</b> groups by any prefix, such as a family or sample code. A legend is added to the figure.</p>
+          <h3>From a list</h3>
+          <p>Paste two columns from Excel or Google Sheets: the tip name, then a group or a colour code.</p>
+          <pre>Apis_mellifera, Apidae
+Bombus_terrestris, Apidae
+Vespa_crabro, Vespidae
+Nasonia_vitripennis, #e63946</pre>
+          <p>Names match even if underscores and spaces differ. Change a group's colour in the <b>Legend</b> list. The palette buttons recolour everything at once; <b>Colour-blind safe</b> is a good choice for journals.</p>
+        </section>
+
+        <section id="g-export">
+          <h2><span class="ic" style="background:#00a86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>Exporting figures</h2>
+          <div class="gtable-wrap"><table class="gtable">
+            <tr><th>Format</th><th>Use it for</th></tr>
+            <tr><td><b>SVG</b></td><td>Journals and posters. Opens in Illustrator, Inkscape or PowerPoint for final edits, and stays sharp at any size.</td></tr>
+            <tr><td><b>PNG</b></td><td>Slides, Word documents and quick sharing. Saved at 3× resolution.</td></tr>
+            <tr><td><b>Newick</b></td><td>The tree itself, keeping your rerooting, rotations and ladderizing.</td></tr>
+          </table></div>
+          <p>Choose a white, transparent or dark background first. Each export opens a preview with <b>Download</b> and <b>Copy</b> buttons.</p>
+          <p class="note">If <b>Download</b> does nothing, the page is probably open inside a preview window that blocks downloads. Right-click the preview and choose <b>Save Image As…</b>, or open the app directly in Chrome, Safari, Edge or Firefox.</p>
+        </section>
+
+        <section id="g-cite">
+          <h2><span class="ic" style="background:#457b9d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h4v4H7zM13 7h4v4h-4zM7 11c0 3-1 5-3 6M13 11c0 3-1 5-3 6"/></svg></span>Citing Canopy Tree Studio</h2>
+          <p>If this app helped your research, please cite it:</p>
+          <div class="citebox"><p data-app="citeFull"></p><button type="button" class="btn" id="copyCite2">Copy</button></div>
+        </section>
+
+        <section id="g-faq">
+          <h2><span class="ic" style="background:#6a6385"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></span>Troubleshooting</h2>
+          <h3>"Couldn't read that tree"</h3>
+          <p>Check that the text ends with <code>;</code> and that the brackets balance. Files from Word or rich-text editors can add hidden characters; open them in a plain-text editor and copy again.</p>
+          <h3>Midpoint root does nothing</h3>
+          <p>Midpoint rooting needs branch lengths. Cladograms without lengths can be rooted by clicking a branch and choosing <b>Root here</b>.</p>
+          <h3>The tree is huge or tiny</h3>
+          <p>Press <kbd>F</kbd> to fit it to the screen. For trees with hundreds of tips, the circular layout and a smaller tip font usually work best.</p>
+          <h3>I lost my changes</h3>
+          <p>Use <b>Undo</b>. Work is kept in this browser only, so clearing browser data or switching devices starts fresh. Export a Newick file to keep a copy.</p>
+          <h3>Is my data uploaded?</h3>
+          <p>No. Everything runs in your browser and nothing is sent anywhere, so unpublished trees are safe to open.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <footer class="foot">
+    <span class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Runs in your browser; no data leaves your device.</span>
+    <span><span data-app="name">Canopy Tree Studio</span> <span data-app="version"></span> · MIT License</span>
+  </footer>
 </div>
 
 <script>
+/* ===== App details: edit these to update the header, footer and citation ===== */
+const APP={
+  name:"Canopy Tree Studio",
+  version:"v1.1.0",
+  citeShort:"Gupta, 2026",
+  citeFull:"Gupta, S. (2026). Canopy Tree Studio (Version 1.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24618952",
+  github:"https://github.com/soumyadeepgupta/canopy-tree-studio",
+  githubLabel:"github.com/soumyadeepgupta"
+};
 /*PURE-START*/
 function parseNewick(src){
   let s=src.trim(), i=0;
@@ -832,11 +1068,12 @@ $("#fit").onclick=fit;$("#zin").onclick=()=>zoomAt(1.3);$("#zout").onclick=()=>z
 document.addEventListener("keydown",e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"&&!e.target.matches("input,textarea")){e.preventDefault();undo();return}
   if(e.target.matches("input,textarea,select"))return;
+  if(!$("#guideView").hidden)return;
   if(e.key==="f"||e.key==="F")fit();
   if(e.key==="Escape"&&selected)select(null);
   if(e.key==="+"||e.key==="=")zoomAt(1.3);if(e.key==="-")zoomAt(1/1.3);
 });
-window.addEventListener("resize",()=>{if(root)fit()});
+window.addEventListener("resize",()=>{if(root&&$("#guideView").hidden)fit()});
 if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",render);
 
 /* export wiring */
@@ -844,6 +1081,18 @@ $("#exSvg").onclick=()=>{if(!root)return;const {svg}=buildSVG($("#exBg").value);
 $("#exPng").onclick=()=>{if(root)exportPNG()};
 $("#exNwk").onclick=()=>{if(root)save(downloads?"tree-newick.txt":"tree.nwk",toNewick(root,true))};
 $("#cpNwk").onclick=async()=>{if(!root)return;try{await navigator.clipboard.writeText(toNewick(root,true));toast("Newick copied")}catch(e){$("#paste").value=toNewick(root,true);$$(".tabs button")[0].click();toast("Newick placed in the paste box; copy it from there")}};
+
+/* header, citation, Studio/Instructions tabs */
+document.querySelectorAll('[data-app]').forEach(el=>{const k=el.dataset.app;
+  if(k==="githubLink"){el.href=APP.github;el.textContent=APP.githubLabel}else if(APP[k]!=null)el.textContent=APP[k]});
+async function copyCite(){try{await navigator.clipboard.writeText(APP.citeFull);toast("Citation copied")}catch(e){showTab("guide");location.hash="g-cite";toast("Select the citation to copy it")}}
+$("#copyCite").onclick=copyCite;$("#copyCite2").onclick=copyCite;
+function showTab(t){const g=t==="guide";$("#guideView").hidden=!g;$("#studioView").hidden=g;
+  $("#tabGuide").setAttribute("aria-selected",g);$("#tabStudio").setAttribute("aria-selected",!g);
+  if(!g&&root)requestAnimationFrame(()=>{render();fit()});else $("#guideView").scrollTop=0;
+  try{localStorage.setItem("canopy.tab",t)}catch(e){}}
+$("#tabStudio").onclick=()=>showTab("studio");$("#tabGuide").onclick=()=>showTab("guide");$("#openGuide").onclick=()=>showTab("guide");
+$$(".toc a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=document.querySelector(a.getAttribute("href"));if(t)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}));
 
 /* boot */
 syncControls();initDl();
