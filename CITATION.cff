@@ -4,11 +4,11 @@ title: "Canopy Tree Studio"
 abstract: "A free, colourful phylogenetic tree viewer that runs entirely in the web browser."
 type: software
 authors:
-  - family-names: "GUPTA"
-    given-names: "SOUMYADEEP"
+  - family-names: "Gupta"
+    given-names: "Soumyadeep"
     orcid: "https://orcid.org/0000-0002-8303-4251"
 version: "1.0.0"
-doi: 10.5281/zenodo.24618953
+doi: "10.5281/zenodo.24618952
 date-released: "2026-11-28"
 license: MIT
 repository-code: "https://github.com/soumyadeepgupta/canopy-tree-studio"
