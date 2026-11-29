@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest something that would help you make or read tree figures
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the figure or task, not only the button you'd like. That helps find the simplest way to support it.
+      placeholder: I want to show host plant for each species as a coloured ring next to the tips…
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now?
+      description: Another program (FigTree, iTOL, ggtree…), manual editing in Illustrator, or not at all?
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: A sketch, a figure from a paper, or a link showing what you mean.
