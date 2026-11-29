@@ -2,6 +2,29 @@
 
 All notable changes to Canopy Tree Studio.
 
+## [1.3.0-beta.1] - 2026-11-29 (beta, at `/beta/`)
+
+The stable app (1.2.0) is unchanged. The beta stores its tree and settings separately.
+
+### Added
+- **Data tracks**: colour strips, heatmaps and bar charts beside the tips, in all layouts, from pasted tables or CSV/TSV files. Rows match tips by full name, accession number, name without accession, or genus. Track legends, widths, colour scales, ordering and visibility.
+- **Pruning**: delete tip or clade, *Keep only this*, delete a range of tips, delete tips whose name contains text (with a live count).
+- **Merge weak nodes** below a support threshold into polytomies, keeping tip-to-root distances.
+- **Renaming**: rename a single tip, remove accession numbers, find and replace (optional regular expression), rename from a two-column list, restore original names.
+- **Line thickness and dash style** per clade.
+- **Multiple trees per file**, with navigation and BEAST tree names.
+- **Project files** (`.json`) saving tree, annotations, tracks and settings.
+- **PDF export** via a printable vector page sized to the figure.
+- Example gallery (`examples/`) with six figures, including a 143-tip barcode tree and a 400-tip circular tree with five data rings, automated tests (`tests/`, run with `npm test`), GitHub Actions workflow, issue templates and `CONTRIBUTING.md`.
+
+### Changed
+- Faster drawing and selection for large trees (tested with 5,000 tips).
+
+### Fixed
+- Clade and range labels on pale highlight colours are drawn in a darker shade of the same colour, so they stay readable.
+- Data-track legends show `24` instead of `24.00`.
+- The offline service worker (`sw.js`) now ignores `/beta/`, so opening the beta can no longer replace the main app's offline copy.
+
 ## [1.2.0] - 2026-11-29
 
 ### Added

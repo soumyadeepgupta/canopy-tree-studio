@@ -1,6 +1,6 @@
 /* Canopy Tree Studio — service worker
    Bump CACHE_VERSION on every release so returning users get the new build. */
-const CACHE_VERSION = 'canopy-v1.2.0';
+const CACHE_VERSION = 'canopy-v1.2.0-b';
 const SHELL = './';
 
 // Only these are fetched up front; everything else is cached the first time it loads,
@@ -42,6 +42,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;   // let CDN/font requests go to the network
   if (url.search) return;                            // never cache query-string responses
+  if (url.pathname.includes('/beta/')) return;       // the beta is separate: never cache it or let it replace the app
 
   // Navigations: network first, fall back to the cached shell when offline.
   if (req.mode === 'navigate') {

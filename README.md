@@ -7,7 +7,9 @@
 
 <p align="center"><b>Canopy Tree Studio™</b>: a free, colourful phylogenetic tree viewer that runs entirely in your web browser.<br>No installation, no uploads: your trees stay on your computer.</p>
 
-<p align="center"><a href="https://soumyadeepgupta.github.io/canopy-tree-studio/"><b>Open the app</b></a></p>
+<p align="center"><a href="https://soumyadeepgupta.github.io/canopy-tree-studio/"><b>Open the app</b></a> · <a href="https://soumyadeepgupta.github.io/canopy-tree-studio/beta/">Try the beta</a> · <a href="examples/">Example gallery</a></p>
+
+<p align="center"><a href="https://github.com/soumyadeepgupta/canopy-tree-studio/actions/workflows/tests.yml"><img src="https://github.com/soumyadeepgupta/canopy-tree-studio/actions/workflows/tests.yml/badge.svg" alt="Tests"></a></p>
 
 ---
 
@@ -37,6 +39,28 @@
 - PNG at 3× resolution
 - Newick, keeping your rerooting and rotations
 
+## Beta: version 1.3
+
+New features are tested in a separate [beta version](https://soumyadeepgupta.github.io/canopy-tree-studio/beta/) before they reach the main app. The beta saves its work separately, so trying it never changes your trees or settings in the main app.
+
+The beta adds:
+- **Data beside the tree**: colour strips, heatmaps and bar charts from a spreadsheet or CSV/TSV file, matched to tips by name, accession number or genus
+- **Pruning**: delete tips or clades, keep only one clade, delete tips whose name contains some text
+- **Merge weak nodes** below a support value into polytomies
+- **Renaming**: single tips, remove accession numbers, find and replace, rename from a list
+- **Line thickness and dashed/dotted lines** per clade
+- **Several trees in one file** (bootstrap replicates, BEAST/MrBayes samples)
+- **Project files** that save everything and reopen later
+- **PDF export**
+
+Please [report problems](https://github.com/soumyadeepgupta/canopy-tree-studio/issues/new/choose) with the beta. Features move into the main app once they have proved reliable.
+
+## Examples
+
+<p align="center"><img src="examples/beetle-mitogenomes-circular.png" alt="400-tip circular tree coloured by family, with strip, heatmap and bar-chart rings" width="560"></p>
+
+The [example gallery](examples/) has six figures with the trees and data tables to recreate them: a simple tree of insect orders, a barcode tree with styled clades and data tracks, the 400-tip tree above with five data rings, a heatmap of selection across genes, and a 2,000-tip tree. Each comes with step-by-step instructions.
+
 ## Using it
 
 **Online** — open the link above. Nothing to install.
@@ -46,6 +70,10 @@
 **Offline without installing** — download `index.html` and open it in Chrome, Safari, Edge or Firefox. Open the file directly, not inside a preview window, so that exports can be saved.
 
 Whichever route you take, trees are parsed and drawn in your browser. Nothing is uploaded to a server.
+
+## Development
+
+Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Automated tests check tree reading, rerooting, editing, name handling and exports in both the main app and the beta. They run on every change, and you can run them yourself with `npm install`, `npx playwright install chromium` and `npm test`.
 
 ## Citing
 
