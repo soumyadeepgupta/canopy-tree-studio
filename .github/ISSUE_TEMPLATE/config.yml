@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to use Canopy Tree Studio
+    url: https://soumyadeepgupta.github.io/canopy-tree-studio/
+    about: The Instructions tab inside the app explains every feature step by step.
+  - name: Example gallery
+    url: https://github.com/soumyadeepgupta/canopy-tree-studio/tree/main/examples
+    about: Sample trees and data tables you can open to try things out.
