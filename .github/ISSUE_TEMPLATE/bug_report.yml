@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in Canopy Tree Studio doesn't work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. A small tree file that shows the problem helps most.
+        Please don't attach unpublished data you aren't free to share. A cut-down or renamed tree is fine.
+  - type: dropdown
+    id: version
+    attributes:
+      label: Which version?
+      options:
+        - Stable (main page)
+        - Beta (/beta/)
+        - The Claude artifact
+        - Downloaded HTML file
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        1. Opened my IQ-TREE .contree file
+        2. Switched to circular layout
+        3. Support values overlap at the root
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Tree or data file
+      description: Drag a file here, or paste a short Newick string. Say which program made it (IQ-TREE, RAxML, MrBayes, BEAST…).
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: e.g. Chrome 131 on macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Optional, but very helpful for drawing problems.
