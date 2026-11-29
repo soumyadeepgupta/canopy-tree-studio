@@ -3,7 +3,8 @@
   Canopy Tree Studio
   Copyright (c) 2026 Soumyadeep Gupta
   SPDX-License-Identifier: MIT
-  See LICENSE for details. The Canopy name and logo are not covered by the MIT License.
+  See LICENSE for details. Canopy Tree Studio(TM) and the Canopy logo are trademarks
+  of Soumyadeep Gupta and are not covered by the MIT License; see TRADEMARKS.md.
 -->
 <html lang="en">
 <head>
@@ -52,6 +53,7 @@ header.bar{display:flex;align-items:center;gap:12px 20px;padding:12px 16px;borde
 .brand>svg{width:58px;height:58px;flex:none;filter:drop-shadow(0 4px 10px rgb(106 63 224 / .35))}
 .brand-text{display:flex;flex-direction:column;gap:1px;min-width:0}
 .brand h1{margin:0;font-family:var(--display);font-weight:800;font-size:1.45rem;letter-spacing:-.015em;line-height:1.1}
+.brand .tm{font-size:.5em;font-weight:600;margin-left:2px;vertical-align:super;color:var(--muted)}
 .brand .tagline{margin:0;font-weight:600;color:var(--accent);font-size:13.5px}
 .brand .feats{margin:0;color:var(--muted);font-size:12.5px}
 .brand .citeline{margin:2px 0 0;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
@@ -69,6 +71,7 @@ header.bar{display:flex;align-items:center;gap:12px 20px;padding:12px 16px;borde
 .workspace{display:grid;min-height:0}
 .workspace>*{grid-area:1/1;min-height:0}
 footer.foot{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;padding:7px 16px calc(7px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--muted)}
+footer.foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 footer.foot .safe{display:inline-flex;align-items:center;gap:6px;color:var(--fg);font-weight:500}
 footer.foot .safe svg{width:14px;height:14px;color:#2a9d8f}
 /* guide */
@@ -225,7 +228,7 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
     <div class="brand">
       <svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg-cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5cff"/><stop offset="1" stop-color="#4b1fd1"/></linearGradient><radialGradient id="lg-ch" cx=".5" cy=".36" r=".56"><stop offset="0" stop-color="#ffffff" stop-opacity=".18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="116" fill="url(#lg-cg)"/><rect width="512" height="512" rx="116" fill="url(#lg-ch)"/><path d="M256,466L256.0,328.0 M256.0,328.0L180.6,297.1 M180.6,297.1L112.9,308.4 M112.9,308.4L63.7,324.9 M112.9,308.4L96.6,259.2 M180.6,297.1L198.3,230.8 M198.3,230.8L150.9,209.9 M198.3,230.8L219.3,183.4 M256.0,328.0L331.4,297.1 M331.4,297.1L313.7,230.8 M313.7,230.8L292.7,183.4 M313.7,230.8L361.1,209.9 M331.4,297.1L399.1,308.4 M399.1,308.4L415.4,259.2 M399.1,308.4L448.3,324.9" fill="none" stroke="#ffffff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><circle cx="63.7" cy="324.9" r="22" fill="#ff5c8a"/><circle cx="96.6" cy="259.2" r="22" fill="#ff8a3d"/><circle cx="150.9" cy="209.9" r="22" fill="#ffc83d"/><circle cx="219.3" cy="183.4" r="22" fill="#9be15d"/><circle cx="292.7" cy="183.4" r="22" fill="#3ee0b0"/><circle cx="361.1" cy="209.9" r="22" fill="#3cc8f5"/><circle cx="415.4" cy="259.2" r="22" fill="#7f8cff"/><circle cx="448.3" cy="324.9" r="22" fill="#e879f9"/></svg>
       <div class="brand-text">
-        <h1 data-app="name">Canopy Tree Studio</h1>
+        <h1><span data-app="name">Canopy Tree Studio</span><sup class="tm" title="Trademark">™</sup></h1>
         <p class="tagline">Phylogenetic tree viewer and figure maker</p>
         <p class="feats">Rectangular · Circular · Unrooted layouts · Clade colouring · Support values · SVG/PNG export</p>
         <p class="citeline">
@@ -580,6 +583,7 @@ Nasonia_vitripennis, #e63946</pre>
           <h2><span class="ic" style="background:#457b9d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h4v4H7zM13 7h4v4h-4zM7 11c0 3-1 5-3 6M13 11c0 3-1 5-3 6"/></svg></span>Citing Canopy Tree Studio</h2>
           <p>If this app helped your research, please cite it:</p>
           <div class="citebox"><p data-app="citeFull"></p><button type="button" class="btn" id="copyCite2">Copy</button></div>
+          <p class="hint" style="margin-top:10px">The code is free under the MIT License. Canopy Tree Studio™ and the Canopy logo are trademarks of Soumyadeep Gupta: you can name and cite the project freely, but modified versions need their own name and logo. See the <a data-app="tmLink" target="_blank" rel="noopener">trademark policy</a>.</p>
         </section>
 
         <section id="g-faq">
@@ -602,7 +606,7 @@ Nasonia_vitripennis, #e63946</pre>
 
   <footer class="foot">
     <span class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Runs in your browser; no data leaves your device.</span>
-    <span><span data-app="name">Canopy Tree Studio</span> <span data-app="version"></span> · MIT License</span>
+    <span><span data-app="name">Canopy Tree Studio</span>™ <span data-app="version"></span> · Code: MIT License · <a data-app="tmLink" target="_blank" rel="noopener">Name and logo are trademarks</a></span>
   </footer>
 </div>
 
@@ -614,7 +618,8 @@ const APP={
   citeShort:"Gupta, 2026",
   citeFull:"Gupta, S. (2026). Canopy Tree Studio (Version 1.2.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24618952",
   github:"https://github.com/soumyadeepgupta/canopy-tree-studio",
-  githubLabel:"github.com/soumyadeepgupta"
+  githubLabel:"github.com/soumyadeepgupta",
+  trademarks:"https://github.com/soumyadeepgupta/canopy-tree-studio/blob/main/TRADEMARKS.md"
 };
 /*PURE-START*/
 function parseNewick(src){
@@ -1387,7 +1392,7 @@ $("#cpNwk").onclick=async()=>{if(!root)return;try{await navigator.clipboard.writ
 
 /* header, citation, Studio/Instructions tabs */
 document.querySelectorAll('[data-app]').forEach(el=>{const k=el.dataset.app;
-  if(k==="githubLink"){el.href=APP.github;el.textContent=APP.githubLabel}else if(APP[k]!=null)el.textContent=APP[k]});
+  if(k==="githubLink"){el.href=APP.github;el.textContent=APP.githubLabel}else if(k==="tmLink"){el.href=APP.trademarks}else if(APP[k]!=null)el.textContent=APP[k]});
 async function copyCite(){try{await navigator.clipboard.writeText(APP.citeFull);toast("Citation copied")}catch(e){showTab("guide");location.hash="g-cite";toast("Select the citation to copy it")}}
 $("#copyCite").onclick=copyCite;$("#copyCite2").onclick=copyCite;
 function showTab(t){const g=t==="guide";$("#guideView").hidden=!g;$("#studioView").hidden=g;

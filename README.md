@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">A free, colourful phylogenetic tree viewer that runs entirely in your web browser.<br>No installation, no uploads: your trees stay on your computer.</p>
+<p align="center"><b>Canopy Tree Studio™</b>: a free, colourful phylogenetic tree viewer that runs entirely in your web browser.<br>No installation, no uploads: your trees stay on your computer.</p>
 
 <p align="center"><a href="https://soumyadeepgupta.github.io/canopy-tree-studio/"><b>Open the app</b></a></p>
 
@@ -55,6 +55,8 @@ If Canopy Tree Studio helped your research, please cite it. GitHub shows a **Cit
 
 ## Licence
 
-The code is released under the [MIT License](LICENSE). The Canopy Tree Studio name and logo are not covered by the MIT License; please don't use them to identify modified versions.
+The code is released under the [MIT License](LICENSE).
+
+**Canopy Tree Studio™** and the Canopy logo are trademarks of Soumyadeep Gupta and are not covered by the MIT License. You are welcome to name, cite and link to the project; modified versions need their own name and logo. See the [trademark policy](TRADEMARKS.md).
 
 Canopy Tree Studio is an independent project inspired by the features of FigTree and iTOL. It contains no code from either.
