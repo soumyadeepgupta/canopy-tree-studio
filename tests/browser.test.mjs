@@ -147,3 +147,105 @@ test("every gallery example opens and its tables match all tips", { skip }, asyn
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+/* ---------- main app 1.2.1 ---------- */
+const MIDGE_TABLE = "Chironomus, Chironominae\nTanytarsus, Chironominae\nCricotopus, Orthocladiinae\nOrthocladius, Orthocladiinae\nTanypus, Tanypodinae\nProcladius, Tanypodinae";
+const MIDGE_TREE = "(((JN1.1_Chironomus_tepperi:1,JN2.1_Chironomus_riparius_voucher_XL1:1):1,(JN3.1_Tanytarsus_sp._1XL:1,JN4.1_Tanytarsus_mendax:1):1):1,((JN5.1_Cricotopus_sylvestris:1,JN6.1_Orthocladius_sp.:1):1,(JN7.1_Tanypus_punctipennis:1,(JN8.1_Procladius_choreus:1,JN9.1_Cricotopus_bicinctus:1):1):1):1);";
+
+async function openMain(tree) {
+  const { page, errors } = await open("index.html");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload(); await page.waitForTimeout(400);
+  await page.fill("#paste", tree); await page.click("#loadPaste"); await page.waitForTimeout(300);
+  await page.click('.tabs button[data-tab="colour"]');
+  return { page, errors };
+}
+
+test("main app: genus + subfamily colouring gives two legends and splits a non-monophyletic subfamily", { skip }, async () => {
+  const { page, errors } = await openMain(MIDGE_TREE);
+  await page.fill("#taxTable", MIDGE_TABLE);
+  await page.selectOption("#taxMode", "both");
+  await page.click("#taxApply");
+  const colourLegend = await page.$$eval('[data-deco="legend"] [data-leg^="c:"]', els => els.filter(e => e.getAttribute("data-leg") !== "c:t").map(e => e.textContent));
+  const hlLegend = await page.$$eval('[data-deco="hlegend"] [data-leg^="h:"]', els => els.map(e => e.textContent));
+  assert.deepEqual(colourLegend.sort(), ["Chironomus", "Cricotopus", "Orthocladius", "Procladius", "Tanypus", "Tanytarsus"]);
+  assert.deepEqual(hlLegend, ["Subfamily", "Chironominae", "Orthocladiinae", "Tanypodinae"]);
+  // a Cricotopus nested inside Tanypodinae splits both subfamilies into two highlighted parts
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("canopy.tree")));
+  let bgs = 0; (function walk(n) { if (n.bg) bgs++; n.children.forEach(walk); })(saved.t);
+  assert.equal(bgs, 5, "Chironominae 1, Orthocladiinae 2 and Tanypodinae 2 (both split by the nested Cricotopus)");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("main app: subfamily-only colouring and the list-my-genera helper", { skip }, async () => {
+  const { page, errors } = await openMain(MIDGE_TREE);
+  await page.click("#taxFill");
+  assert.match(await page.inputValue("#taxTable"), /^Chironomus, \?\nCricotopus, \?/);
+  await page.fill("#taxTable", MIDGE_TABLE);
+  await page.selectOption("#taxMode", "group");
+  await page.click("#taxApply");
+  const legend = await page.$$eval('[data-deco="legend"] text', els => els.map(e => e.textContent));
+  assert.deepEqual(legend, ["Subfamily", "Chironominae", "Orthocladiinae", "Tanypodinae"]);
+  assert.equal(await page.locator('[data-deco="hlegend"]').count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("main app: double-click renames a tip on the tree, and undo restores it", { skip }, async () => {
+  const { page, errors } = await openMain(MIDGE_TREE);
+  const tip = () => page.locator("text.tip", { hasText: "tepperi" }).first();
+  for (let i = 0; i < 2; i++) { const b = await tip().boundingBox(); await page.mouse.click(b.x + 4, b.y + b.height / 2); await page.waitForTimeout(80); }
+  assert.equal(await page.locator(".onTreeEdit").count(), 1, "editor opens");
+  await page.fill(".onTreeEdit", "JN1.1 Chironomus newname");
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("text.tip", { hasText: "newname" }).count(), 1);
+  const saved = await page.evaluate(() => localStorage.getItem("canopy.tree"));
+  assert.match(saved, /JN1\.1_Chironomus_newname/, "underscores are kept in the stored name");
+  await page.click("#undo");
+  assert.equal(await page.locator("text.tip", { hasText: "tepperi" }).count(), 1);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("main app: a highlight can cover only the tip labels", { skip }, async () => {
+  const { page, errors } = await openMain(MIDGE_TREE);
+  await page.fill("#taxTable", MIDGE_TABLE); await page.selectOption("#taxMode", "both"); await page.click("#taxApply");
+  const wholeArea = await page.$$eval('#core [fill-opacity="0.2"]', els => els.reduce((a, e) => { const r = e.getBBox(); return a + r.width * r.height; }, 0));
+  await page.selectOption("#hlMode", "labels");
+  const labelArea = await page.$$eval('#core [fill-opacity="0.2"]', els => els.reduce((a, e) => { const r = e.getBBox(); return a + r.width * r.height; }, 0));
+  assert.ok(labelArea > 0 && labelArea < wholeArea, `labels-only area ${labelArea} is smaller than whole-clade area ${wholeArea}`);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("main app: tip labels can be bold and use another font, and the setting is remembered", { skip }, async () => {
+  const { page, errors } = await open("index.html");
+  await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(400);
+  await page.click('.tabs button[data-tab="labels"]');
+  await page.check("#tipBold"); await page.selectOption("#tipFont", "times");
+  const tip = page.locator("text.tip").first();
+  assert.equal(await tip.getAttribute("font-weight"), "700");
+  assert.match(await tip.getAttribute("font-family"), /Times New Roman/);
+  await page.reload(); await page.waitForTimeout(400);
+  assert.equal(await page.locator("text.tip").first().getAttribute("font-weight"), "700", "remembered after reload");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("main app: one tip's label style overrides the general settings, and resets", { skip }, async () => {
+  const { page, errors } = await openMain(MIDGE_TREE);
+  await page.click('.tabs button[data-tab="labels"]'); await page.check("#italic");
+  const info = txt => page.evaluate(t => { const e = [...document.querySelectorAll("text.tip")].find(x => x.textContent.includes(t)); return { w: e.getAttribute("font-weight"), s: e.getAttribute("font-size"), f: e.getAttribute("font-family"), it: e.querySelectorAll("tspan[font-style=italic]").length }; }, txt);
+  const b = await page.locator("text.tip", { hasText: "tepperi" }).first().boundingBox();
+  await page.mouse.click(b.x + 4, b.y + b.height / 2); await page.waitForTimeout(300);
+  await page.click("#selcard details.lstyle summary");
+  await page.selectOption("#lsIt", "none"); await page.selectOption("#lsB", "on"); await page.selectOption("#lsF", "georgia");
+  await page.fill("#lsS", "20"); await page.press("#lsS", "Enter"); await page.waitForTimeout(200);
+  assert.deepEqual(await info("tepperi"), { w: "700", s: "20", f: "Georgia, 'Times New Roman', serif", it: 0 });
+  assert.equal((await info("riparius")).it, 2, "other tips keep the general italics");
+  await page.click('#selcard [data-sel="lsReset"]'); await page.waitForTimeout(200);
+  assert.equal((await info("tepperi")).it, 2, "reset returns to the general settings");
+  assert.deepEqual(errors, []);
+  await page.close();
+});

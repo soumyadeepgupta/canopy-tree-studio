@@ -32,6 +32,12 @@
 - Support values as numbers or colour-coded dots, with a minimum threshold
 - Numbers are placed automatically so they never overlap
 - Colour tips by genus or name prefix, or paste a two-column table (tip, group or #colour); a legend is built automatically
+- Colour by subfamily (or family or tribe): by subfamily alone, or by genus with each subfamily highlighted; from a genus → subfamily list you paste or type
+- Separate legends for branch colours and highlights, with your own titles, font, sizes and colours
+- Highlights that cover the whole clade or only the tip labels
+- Tip labels in your choice of font (Arial, Helvetica, Times New Roman, Georgia, Courier New), optionally bold
+- Per-tip label style: change italics, bold, font or size for single tips or clades, over the general settings
+- Edit tip names, clade labels and legend text by double-clicking them on the tree
 - Five palettes, including a colour-blind-safe one
 
 **Export**

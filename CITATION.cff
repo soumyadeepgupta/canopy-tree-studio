@@ -10,7 +10,7 @@ authors:
   - family-names: "Gupta"
     given-names: "Soumyadeep"
     orcid: "https://orcid.org/0000-0002-8303-4251"
-version: "1.2.0"
+version: "1.2.1"
 doi: "10.5281/zenodo.24618952"
 date-released: "2026-11-29"
 license: MIT

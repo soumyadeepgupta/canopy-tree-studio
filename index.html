@@ -134,7 +134,7 @@ aside.rail{border-right:1px solid var(--line);background:var(--surface);display:
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 input[type=range]{accent-color:var(--accent);width:130px}
 input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
-select,textarea,input[type=text],input[type=search]{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 9px;width:100%}
+select,textarea,input[type=text],input[type=search],#lsS{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 9px;width:100%}
 textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertical}
 .val{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:34px;text-align:right}
 .hint{font-size:12px;color:var(--muted);margin:0}
@@ -219,6 +219,8 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
   .toc{position:static;flex-direction:row;flex-wrap:wrap}
   .brand>svg{width:46px;height:46px}
 }
+.onTreeEdit{position:fixed;z-index:60;padding:3px 6px;border:2px solid var(--accent);border-radius:6px;background:var(--surface);color:var(--fg);font-family:Inter,Helvetica,Arial,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+#tipRename{width:100%}
 </style>
 
 </head>
@@ -315,9 +317,11 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
           <h3>Tip labels</h3>
           <div class="row"><label for="showTips">Show tip labels</label><input type="checkbox" id="showTips" checked></div>
           <div class="row"><label for="tipSize">Font size</label><input type="range" id="tipSize" min="6" max="28" step="1" value="12"><span class="val" id="tipSizev">12</span></div>
+          <div class="row"><label for="tipFont">Font</label><select id="tipFont" style="width:150px"><option value="sans">Inter (default)</option><option value="arial">Arial</option><option value="helvetica">Helvetica</option><option value="times">Times New Roman</option><option value="georgia">Georgia</option><option value="courier">Courier New</option></select></div>
+          <div class="row"><label for="tipBold">Bold tip labels</label><input type="checkbox" id="tipBold"></div>
           <div class="row"><label for="italic">Italic scientific names</label><input type="checkbox" id="italic"></div>
           <div class="row"><label for="underscores">Show underscores as spaces</label><input type="checkbox" id="underscores" checked></div>
-          <p class="hint">Italics follow naming rules: genus and species are italic; <span style="font-style:normal">sp., cf., aff.</span>, accession numbers, specimen codes and family names stay upright.</p>
+          <p class="hint">Italics follow naming rules: genus and species are italic; <span style="font-style:normal">sp., cf., aff.</span>, accession numbers, specimen codes, family names and anything after voucher, isolate or strain stay upright. Double-click a tip name on the tree to edit it.</p>
         </div>
         <div class="grp">
           <h3>Node support</h3>
@@ -370,6 +374,17 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
           <button class="btn primary block" type="button" data-op="autoGroup">Colour groups</button>
           <p class="hint"><b>Genus (auto)</b> skips GenBank and BOLD accession numbers, so <code>JN861749.1_Chironomus_tepperi</code> counts as <i>Chironomus</i>. Many groups get distinct generated colours.</p>
         </div>
+        <div class="grp" id="taxGrp">
+          <h3>Colour by subfamily</h3>
+          <div class="row"><label for="taxRank">Higher group</label><select id="taxRank" style="width:150px"><option value="subfamily">Subfamily</option><option value="family">Family</option><option value="tribe">Tribe</option></select></div>
+          <div class="row"><label for="taxMode">Colour</label><select id="taxMode" style="width:150px"><option value="group">Subfamily only</option><option value="both">Genus + subfamily</option></select></div>
+          <div class="row"><label for="taxLabels">Label each group</label><input type="checkbox" id="taxLabels" checked></div>
+          <textarea id="taxTable" aria-label="Genus and subfamily list" placeholder="Chironomus, Chironominae&#10;Cricotopus, Orthocladiinae&#10;Tanypus, Tanypodinae"></textarea>
+          <button class="btn block" type="button" id="taxFill">List my genera</button>
+          <p class="hint" id="taxMsg"></p>
+          <button class="btn primary block" type="button" id="taxApply">Colour the tree</button>
+          <p class="hint">One genus per line with its subfamily, separated by a comma or tab. Paste it from a spreadsheet, or press <b>List my genera</b> and replace each ? with the subfamily. <b>Genus + subfamily</b> colours branches by genus and highlights each subfamily, with a separate legend for each.</p>
+        </div>
         <div class="grp">
           <h3>Colour tips from a list</h3>
           <textarea id="annot" placeholder="Apis_mellifera, Hymenoptera&#10;Bombus_terrestris, Hymenoptera&#10;Drosophila_melanogaster, #e63946"></textarea>
@@ -377,14 +392,34 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
           <p class="hint">One tip per line: name, then a group or a #hex colour, separated by a comma or tab. Paste straight from a spreadsheet.</p>
         </div>
         <div class="grp" id="legendGrp">
-          <h3>Legend</h3>
+          <h3>Colour legend</h3>
           <div class="row"><label for="legendTitle">Title</label><input type="text" id="legendTitle" style="width:160px" placeholder="No title" maxlength="60"></div>
           <div class="legend-ed" id="legendEd"></div>
           <p class="hint" id="legendEmpty">No legend entries yet. Add one, add the colours already used in the tree, or name a colour from the card that opens when you click a branch.</p>
           <div class="btns"><button class="btn" type="button" id="legAdd">+ Add entry</button><button class="btn" type="button" id="legFromTree">Add colours in tree</button></div>
           <div class="row"><label for="legendCols">Columns</label><select id="legendCols" style="width:120px"><option value="auto">Automatic</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option></select></div>
           <button class="btn block" type="button" id="legClear">Clear legend</button>
-          <p class="hint">Rename entries here; changing a colour recolours the tree. Drag the legend on the tree to move it.</p>
+          <p class="hint">Rename entries here, or double-click a name on the tree. Changing a colour recolours the tree. Drag the legend on the tree to move it.</p>
+        </div>
+        <div class="grp" id="hlLegendGrp">
+          <h3>Highlight legend</h3>
+          <div class="row"><label for="showHlLegend">Show highlight legend</label><input type="checkbox" id="showHlLegend" checked></div>
+          <div class="row"><label for="hlTitle">Title</label><input type="text" id="hlTitle" style="width:160px" placeholder="No title" maxlength="60"></div>
+          <div class="legend-ed" id="hlLegendEd"></div>
+          <p class="hint" id="hlLegendEmpty">No highlight entries yet. Name a highlight on the card that opens when you click a branch, or add the highlights already in the tree.</p>
+          <div class="btns"><button class="btn" type="button" id="hlFromTree">Add highlights in tree</button><button class="btn" type="button" id="hlClear">Clear</button></div>
+          <div class="row"><label for="hlMode">Highlights cover</label><select id="hlMode" style="width:150px"><option value="clade">Whole clade</option><option value="labels">Labels only</option></select></div>
+          <p class="hint">Highlights (for example subfamilies) get their own legend, separate from branch colours (for example genera). Each highlight can also be switched on its card.</p>
+        </div>
+        <div class="grp">
+          <h3>Legend style</h3>
+          <div class="row"><label for="legFont">Font</label><select id="legFont" style="width:150px"><option value="sans">Sans-serif</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
+          <div class="row"><label for="legSize">Text size</label><input type="range" id="legSize" min="0" max="32" step="1" value="0"><span class="val" id="legSizev">Auto</span></div>
+          <div class="row"><label for="legTitleSize">Title size</label><input type="range" id="legTitleSize" min="0" max="40" step="1" value="0"><span class="val" id="legTitleSizev">Auto</span></div>
+          <div class="row"><label for="legTitleBold">Bold title</label><input type="checkbox" id="legTitleBold" checked></div>
+          <div class="row"><label for="legTitleItalic">Italic title</label><input type="checkbox" id="legTitleItalic"></div>
+          <div class="row"><label>Title / text colour</label><span class="colpair"><input type="color" id="legTitleColor" aria-label="Legend title colour"><input type="color" id="legTextColor" aria-label="Legend text colour"><button class="btn sm" type="button" id="legColReset">Auto</button></span></div>
+          <p class="hint">Applies to both legends. Titles can also be edited by double-clicking them on the tree.</p>
         </div>
       </section>
 
@@ -445,6 +480,17 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
       <div class="gdoc">
         <section id="g-new">
           <h2><span class="ic" style="background:#f15bb5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></span>What's new</h2>
+          <h3>Version 1.2.1 · 29 November 2026</h3>
+          <ul>
+            <li><b>Colour by subfamily:</b> colour the tree by subfamily, or by genus with each subfamily highlighted. Paste or type the genus → subfamily list, or let <b>List my genera</b> start it for you. Family and tribe work too.</li>
+            <li><b>Two legends:</b> branch colours and highlights each get their own legend, with separate titles.</li>
+            <li><b>Legend style:</b> font, text size, title size, bold or italic title, and title and text colours.</li>
+            <li><b>Highlight extent:</b> a highlight can cover the whole clade or only its tip labels.</li>
+            <li><b>Edit on the tree:</b> double-click a tip name, clade label, legend entry or legend title to change it. Tips can also be renamed on their card.</li>
+            <li><b>Per-tip label style:</b> override italics, bold, font and size for any tip or clade from its card, for example to un-italicise a name the general rule got wrong.</li>
+            <li><b>Tip label font and bold:</b> choose Arial, Helvetica, Times New Roman, Georgia or Courier New, and make tip labels bold.</li>
+            <li><b>Italics fixed:</b> words such as voucher, isolate, strain and haplotype, and the codes after them, stay upright.</li>
+          </ul>
           <h3>Version 1.2.0 · 29 November 2026</h3>
           <ul>
             <li><b>Ranges:</b> highlight, colour and label groups that are not one clade. Click a tip or branch, then Shift-click another.</li>
@@ -515,8 +561,11 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
           <p>Click any branch to select the clade below it. A card opens at the bottom left with these tools:</p>
           <ul>
             <li><b>Colour</b>: first choose <b>Branches + labels</b>, <b>Branches only</b> or <b>Labels only</b>, then pick a colour. Works for a whole clade or a single tip.</li>
-            <li><b>Highlight</b>: shades the clade, or a single tip, with a soft background. Click the same swatch again to remove it.</li>
-            <li><b>Name this colour in the legend</b>: type a name, such as <i>Chironominae</i>, to add the colour to the legend.</li>
+            <li><b>Name this colour in the colour legend</b>: type a name, such as <i>Chironomus</i>, to add the branch colour to the colour legend.</li>
+            <li><b>Highlight</b>: shades the clade, or a single tip, with a soft background. Click the same swatch again to remove it. Choose <b>Whole clade</b> to shade from the base of the clade to the labels, or <b>Labels only</b> to shade just the tip names.</li>
+            <li><b>Name this highlight</b>: type a name, such as <i>Chironominae</i>, to add the highlight to the separate highlight legend.</li>
+            <li><b>Label style</b>: change one tip's label without touching the rest: italic (naming rules, whole name or none), bold, font and size. Each setting can stay on <b>General setting</b> to follow the Labels panel. Select a clade to style all its tips at once; <b>Reset to general settings</b> removes the changes.</li>
+            <li><b>Rename</b>: for a single tip, edit its name on the card, or double-click the name on the tree. Double-click a clade label, legend entry or legend title to edit it too.</li>
             <li><b>Clade label</b>: type a name, such as <i>Aculeata</i>, to draw a labelled bar beside the clade.</li>
             <li><b>Collapse</b>: replaces the clade with a triangle named after its genera and tip count. Give it your own name in the clade label box.</li>
             <li><b>Tip names</b>: lists every tip in the clade, even when collapsed, with <b>Copy names</b> and <b>Copy IDs</b> (accession numbers).</li>
@@ -542,7 +591,7 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
         <section id="g-labels">
           <h2><span class="ic" style="background:#9b5de5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span>Labels and support</h2>
           <ul>
-            <li>Tip names: change the size, set <b>Italic scientific names</b>, and show underscores as spaces. Italics follow naming rules: <i>Chironomus</i> sp. 1XL and <i>Cricotopus</i> cf. <i>montanus</i>, with qualifiers (sp., spp., cf., aff., nr., group), accession numbers, specimen codes and family or subfamily names left upright.</li>
+            <li>Tip names: change the size and <b>Font</b> (Inter, Arial, Helvetica, Times New Roman, Georgia or Courier New), make them <b>Bold</b>, set <b>Italic scientific names</b>, and show underscores as spaces. Italics follow naming rules: <i>Chironomus</i> sp. 1XL and <i>Cricotopus</i> cf. <i>montanus</i>, with qualifiers (sp., spp., cf., aff., nr., group), accession numbers, specimen codes and family or subfamily names left upright. Words such as <i>voucher</i>, <i>isolate</i>, <i>strain</i> or <i>haplotype</i>, and everything after them, also stay upright.</li>
             <li>Support as <b>Numbers</b>, <b>Symbols</b> or <b>Both</b>. Symbols can be circles, squares, triangles, diamonds or stars, in any size, coloured by support class (set your own thresholds and colours), in one colour, or as a gradient. Default classes: <span class="dotkey"><span><i style="background:#2a9d8f"></i>≥95</span><span><i style="background:#8ac926"></i>80–94</span><span><i style="background:#f4a261"></i>60–79</span><span><i style="background:#e63946"></i>&lt;60</span></span></li>
             <li><b>Only show at least</b> hides weak values. Posteriors from 0 to 1 are treated as 0–100%. For pairs like <code>85/99</code> the last number is used.</li>
             <li><b>Round support values</b> turns <code>76.0/71</code> into <code>76/71</code>. Numbers can sit above or below the branch or right of the node, in any colour.</li>
@@ -556,15 +605,26 @@ textarea{font-family:var(--mono);font-size:11.5px;min-height:110px;resize:vertic
           <h2><span class="ic" style="background:#f15bb5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="2"/><circle cx="15" cy="7" r="2"/><circle cx="17" cy="13" r="2"/><path d="M12 21a9 9 0 1 1 9-9c0 3-3 3-5 3h-2a2 2 0 0 0-1 4c1 1 0 2-1 2z"/></svg></span>Colouring tips</h2>
           <h3>Automatically</h3>
           <p>Choose how to group tips, then press <b>Colour groups</b>. <b>Genus (auto)</b> finds the genus even after an accession number, so <code>JN861749.1_Chironomus_tepperi</code> → <i>Chironomus</i>. You can also group by genus + species, by word 1, 2 or 3, or by the text before the first underscore. The panel shows how many groups were found before you apply. Large numbers of groups get distinct generated colours.</p>
-          <h3>Legend</h3>
-          <p>Every colour can have a legend entry. In the <b>Colour</b> panel you can rename entries, change their colours, delete them, add new ones, add all colours already used in the tree, set a title and split long legends into columns. Drag the legend on the tree to place it.</p>
+          <h3>By subfamily (or family or tribe)</h3>
+          <p>In <b>Colour by subfamily</b>, list each genus with its subfamily, one per line:</p>
+          <pre>Chironomus, Chironominae
+Cricotopus, Orthocladiinae
+Tanypus, Tanypodinae</pre>
+          <p><b>List my genera</b> adds every genus in the tree with a <code>?</code> to fill in. You can also paste the two columns from a spreadsheet. Then press <b>Colour the tree</b>:</p>
+          <ul>
+            <li><b>Subfamily only</b>: branches coloured by subfamily, with the subfamilies in the colour legend.</li>
+            <li><b>Genus + subfamily</b>: branches coloured by genus, and each subfamily highlighted, with genera in the colour legend and subfamilies in the highlight legend. A subfamily that is not one clade is highlighted in each of its separate parts.</li>
+          </ul>
+          <p>You can still recolour any clade by hand afterwards, or add a genus or subfamily to the list and press <b>Colour the tree</b> again.</p>
+          <h3>Legends</h3>
+          <p>There are two legends: the <b>colour legend</b> for branch and label colours, and the <b>highlight legend</b> for shaded clades. Each has its own title, and each can be dragged on the tree. In the <b>Colour</b> panel you can rename entries, change their colours, delete them, add the colours or highlights already in the tree, and split long legends into columns. <b>Legend style</b> sets the font, text and title size, bold or italic title, and title and text colours for both. You can also double-click any legend entry or title on the tree to edit it.</p>
           <h3>From a list</h3>
           <p>Paste two columns from Excel or Google Sheets: the tip name, then a group or a colour code.</p>
           <pre>Apis_mellifera, Apidae
 Bombus_terrestris, Apidae
 Vespa_crabro, Vespidae
 Nasonia_vitripennis, #e63946</pre>
-          <p>Names match even if underscores and spaces differ. Change a group's colour in the <b>Legend</b> list. The palette buttons recolour everything at once; <b>Colour-blind safe</b> is a good choice for journals.</p>
+          <p>Names match even if underscores and spaces differ. Change a group's colour in the <b>Colour legend</b> list. The palette buttons recolour everything at once; <b>Colour-blind safe</b> is a good choice for journals.</p>
         </section>
 
         <section id="g-export">
@@ -614,9 +674,9 @@ Nasonia_vitripennis, #e63946</pre>
 /* ===== App details: edit these to update the header, footer and citation ===== */
 const APP={
   name:"Canopy Tree Studio",
-  version:"v1.2.0",
+  version:"v1.2.1",
   citeShort:"Gupta, 2026",
-  citeFull:"Gupta, S. (2026). Canopy Tree Studio (Version 1.2.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24618952",
+  citeFull:"Gupta, S. (2026). Canopy Tree Studio (Version 1.2.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24618952",
   github:"https://github.com/soumyadeepgupta/canopy-tree-studio",
   githubLabel:"github.com/soumyadeepgupta",
   trademarks:"https://github.com/soumyadeepgupta/canopy-tree-studio/blob/main/TRADEMARKS.md"
@@ -712,11 +772,47 @@ function toNewick(n,under){
     if(x.len!=null)s+=":"+(+x.len.toPrecision(8));return s};
   return f(n)+";";
 }
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ACC=/^[A-Z]{1,6}_?\d{3,}(\.\d+)?$/;
+const words=n=>String(n||"").split(/[\s_]+/).filter(Boolean);
+function accOf(name){const w=words(name);return w.length&&ACC.test(w[0])?w[0]:""}
+function genusOf(name){const w=words(name);for(const t of w){if(ACC.test(t)||/^\d/.test(t))continue;if(/^[A-Z][a-z]+$/.test(t))return t}return w[0]||""}
+function groupKey(name,by){const w=words(name);
+  if(by==="genus")return genusOf(name);
+  if(by==="species"){const g=genusOf(name);let j=w.indexOf(g)+1;if(/^(cf|aff|nr)\.?$/i.test(w[j]||""))j++;const sp=w[j]||"";return /^[a-z]/.test(sp)&&!/^(sp|spp)\.?$/.test(sp)?g+" "+sp:g+" sp."}
+  if(by==="prefix")return String(name||"").split("_")[0];
+  const k=(+by.slice(1)||1)-1;return w[k]||""}
+// Italic follows nomenclature: genus (and subgenus) plus species and subspecies epithets are italic.
+// Upright: accessions, codes, qualifiers (sp., cf., nr.), suprageneric names, and everything after
+// words such as voucher, isolate, strain or haplotype.
+const QUAL=/^(sp|spp|cf|aff|nr|near|var|subsp|ssp|f|forma|group|gr|complex|agg|sl|s\.l|s\.str|sensu|lato|stricto|indet|undet|genera|genus|clade|and|or|n|nov|new)\.?$/i;
+const OPENQ=/^(sp|spp|indet|undet)\.?$/i;
+const RANKQ=/^(var|subsp|ssp|f|forma|morpha)\.?$/i;       // the next word is an infraspecific epithet
+const META=/^(voucher|isolate|strain|clone|haplotype|haplogroup|specimen|culture|sample|population|pop|morphotype|ecotype|genotype|biotype|lineage|otu|motu|bin|bold|larva|larvae|pupa|pupae|exuviae|nymph|male|female|adult|from|collection|coll|host|ex|type|holotype|paratype|mtdna|coi|cox1|mitochondrion|mitochondrial|gene|partial|complete|sequence|genome|cds)$/i;
+// Names above genus are never italic: standard rank endings, plus common higher taxa whose names follow no pattern
+const HIGHER=/(idae|inae|ini|oidea|oidae|odea|aceae|oideae|ales|ineae|phyta|phytina|opsida|phyceae|mycota|mycotina|mycetes|mycetidae|iformes)$/;
+const HIGHER_NAMES=new Set("Acari Acarina Acercaria Acidobacteria Actinobacteria Actinomycetota Actinopterygii Afrosoricida Agnatha Alphaproteobacteria Alveolata Amblypygi Amniota Amoebozoa Amphibia Amphiesmenoptera Amphipoda Angiospermae Angiosperms Animalia Anisoptera Annelida Anoplura Antliophora Anura Apicomplexa Aplacophora Apterygota Arachnida Araneae Archaea Archaeognatha Archosauria Arthropoda Artiodactyla Ascomycota Asterids Auchenorrhyncha Aves Bacillariophyta Bacillota Bacteria Bacteroidetes Bacteroidota Basidiomycota Betaproteobacteria Bivalvia Blattaria Blattodea Brachiopoda Branchiopoda Branchiura Bryophyta Bryozoa Caenogastropoda Carnivora Caudata Cephalocarida Cephalochordata Cephalopoda Cetacea Cetartiodactyla Chelicerata Chilopoda Chiroptera Chloroflexi Chondrichthyes Chordata Chromista Chytridiomycota Ciliophora Cingulata Cirripedia Cladocera Clitellata Cnidaria Coleoptera Collembola Copepoda Crenarchaeota Crocodilia Crocodylia Crustacea Cryptophyta Ctenophora Cyanobacteria Dasyuromorphia Decapoda Deltaproteobacteria Dermaptera Dermoptera Diatomea Dicotyledons Dictyoptera Dinoflagellata Diplopoda Diplura Diprotodontia Diptera Echinodermata Elasmobranchii Embiidina Embioptera Embryophyta Endopterygota Entognatha Ephemeroptera Epsilonproteobacteria Eudicots Euglenozoa Eukaryota Eulipotyphla Euphausiacea Euryarchaeota Excavata Exopterygota Firmicutes Foraminifera Fungi Gammaproteobacteria Gastropoda Glomeromycota Grylloblattodea Gymnophiona Gymnospermae Gymnosperms Haptophyta Hemichordata Hemiptera Heterobranchia Heterokonta Heteroptera Hexapoda Hirudinea Hirudinida Holometabola Homoptera Hymenoptera Hyracoidea Insecta Insectivora Isopoda Isoptera Ixodida Kinetoplastida Lacertilia Lagomorpha Lepidoptera Lepidosauria Macroscelidea Magnoliophyta Malacostraca Mallophaga Mammalia Mantodea Mantophasmatodea Marsupialia Maxillopoda Mecoptera Megaloptera Merostomata Mesostigmata Metazoa Microcoryphia Microsporidia Mollusca Monocots Monocotyledons Monoplacophora Monotremata Myriapoda Mysida Nematoda Nemertea Neoptera Neuroptera Neuropterida Notoptera Odonata Oligochaeta Onychophora Oomycota Opiliones Opisthokonta Orthoptera Osteichthyes Ostracoda Palaeoptera Palpigradi Pancrustacea Panorpida Paraneoptera Patellogastropoda Pauropoda Perissodactyla Phasmatodea Phasmida Pholidota Phthiraptera Pilosa Planctomycetes Plantae Platyhelminthes Plecoptera Polychaeta Polyneoptera Polyplacophora Porifera Primates Proboscidea Prokaryota Proteobacteria Protista Protura Pseudoscorpiones Psocodea Psocoptera Pteridophyta Pterygota Pulmonata Pycnogonida Radiolaria Raphidioptera Remipedia Reptilia Rhizaria Rhynchocephalia Ricinulei Rodentia Rosids Rotifera Sarcopterygii Sarcoptiformes Sauropsida Scandentia Scaphopoda Scorpiones Serpentes Siphonaptera Sirenia Solifugae Spermatophyta Spirochaetes Squamata Sternorrhyncha Stomatopoda Stramenopiles Strepsiptera Symphyla Synapsida Tardigrada Teleostei Testudines Tetrapoda Thaumarchaeota Thysanoptera Thysanura Tracheophyta Trichoptera Trombidiformes Tubulidentata Tunicata Urochordata Urodela Uropygi Verrucomicrobia Vertebrata Vetigastropoda Viruses Xenarthra Zoraptera Zygentoma Zygomycota Zygoptera".split(" "));
+const isHigher=w=>HIGHER.test(w)||HIGHER_NAMES.has(w);
+function taxonHTML(str,manyGenera){
+  let stop=false,seenGenus=false,epi=0,rankNext=false,out="";
+  for(const p of String(str).split(/([\s_]+)/)){
+    if(!p)continue;
+    if(/^[\s_]+$/.test(p)){out+=esc(p);continue}
+    const core=p.replace(/^[(\[]+|[),;:\]]+$/g,"");let it=false;
+    if(!stop&&META.test(core))stop=true;
+    if(stop||!core||/\d/.test(core)||ACC.test(core))it=false;
+    else if(OPENQ.test(core)){stop=true;it=false}
+    else if(RANKQ.test(core)){rankNext=true;it=false}
+    else if(QUAL.test(core))it=false;
+    else if(/^[A-Z][a-z-]+$/.test(core)&&!isHigher(core)&&(!seenGenus||manyGenera||/^\(/.test(p))){it=true;if(!/^\(/.test(p)){seenGenus=true;epi=0}}
+    else if(/^[a-z][a-z-]+$/.test(core)&&seenGenus&&(epi<2||rankNext)){it=true;epi++;rankNext=false}
+    else if(/^[a-z]/.test(core)&&seenGenus)stop=true;   // a third plain lowercase word starts free text
+    out+=it?`<tspan font-style="italic">${esc(p)}</tspan>`:esc(p)}
+  return out}
 /*PURE-END*/
 
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PALETTES={
   vivid:{name:"Vivid",c:["#e63946","#f4a261","#2a9d8f","#457b9d","#9b5de5","#f15bb5","#00bbf9","#00a86b","#ff7f11","#8d5524"]},
   okabe:{name:"Colour-blind safe",c:["#E69F00","#56B4E9","#009E73","#D55E00","#0072B2","#CC79A7","#F0E442","#999999"]},
@@ -726,11 +822,11 @@ const PALETTES={
 };
 const EXAMPLE="(((Collembola:0.31,Protura:0.34)88:0.05,Diplura:0.29)72:0.04,(Archaeognatha:0.22,(Zygentoma:0.19,((Ephemeroptera:0.18,Odonata:0.17)64:0.03,(((Zoraptera:0.21,Dermaptera:0.2)55:0.02,(Plecoptera:0.16,((Orthoptera:0.17,(Phasmatodea:0.15,Embioptera:0.16)91:0.03)70:0.02,((Grylloblattodea:0.12,Mantophasmatodea:0.13)99:0.03,(Mantodea:0.14,Blattodea:0.15)100:0.04)83:0.02)61:0.01)58:0.02)47:0.02,((Psocodea:0.19,(Thysanoptera:0.17,Hemiptera:0.18)79:0.02)94:0.03,(Hymenoptera:0.2,((Raphidioptera:0.12,(Megaloptera:0.11,Neuroptera:0.13)85:0.02)97:0.03,((Coleoptera:0.15,Strepsiptera:0.24)68:0.03,((Trichoptera:0.13,Lepidoptera:0.14)100:0.04,(Diptera:0.16,(Mecoptera:0.12,Siphonaptera:0.17)76:0.03)89:0.03)95:0.03)81:0.02)90:0.02)100:0.04)99:0.03)100:0.05)96:0.04)100:0.06)98:0.05);";
 
-let root=null, NEXT=1, selected=null, selRange=null, rangeMode=false, ranges=[], undoStack=[], redoStack=[], selScope="both", legend=[], hasLens=false, treeCount=1, searchHits=new Set();
+let root=null, NEXT=1, selected=null, selRange=null, rangeMode=false, ranges=[], undoStack=[], redoStack=[], selScope="both", legend=[], hlLegend=[], hasLens=false, treeCount=1, searchHits=new Set();
 let opts={layout:"rect",useLen:true,align:false,lineW:1.5,xScale:1,yScale:1,span:350,rot:0,scaleBar:true,showTips:true,tipSize:12,italic:false,underscores:true,support:"text",supMin:0,showLens:false,showLegend:true,palette:"vivid",numSize:9,avoid:true,supRound:false,lenDec:3,
   supShape:"circle",supSym:4,supMode:"classes",supClasses:[{min:95,color:"#2a9d8f"},{min:80,color:"#8ac926"},{min:60,color:"#f4a261"},{min:0,color:"#e63946"}],
   supSingle:"#2b2540",supLow:"#e63946",supHigh:"#2a9d8f",supOutline:true,numPos:"auto",numColor:"",supTitle:"",
-  legendTitle:"Groups",legendCols:"auto",decoPos:{},pngScale:"3",grpBy:"genus"};
+  tipBold:false,tipFont:"sans",legendTitle:"Groups",legendCols:"auto",hlTitle:"Highlights",showHlLegend:true,hlMode:"clade",legFont:"sans",legSize:0,legTitleSize:0,legTitleBold:true,legTitleItalic:false,legTitleColor:"",legTextColor:"",decoPos:{},pngScale:"3",grpBy:"genus"};
 let view={x:40,y:60,k:1};
 try{Object.assign(opts,JSON.parse(localStorage.getItem("canopy.opts")||"{}"))}catch(e){}
 if(!opts.decoPos||typeof opts.decoPos!=="object")opts.decoPos={};if(!Array.isArray(opts.supClasses)||!opts.supClasses.length)opts.supClasses=[{min:95,color:"#2a9d8f"},{min:80,color:"#8ac926"},{min:60,color:"#f4a261"},{min:0,color:"#e63946"}];
@@ -740,15 +836,15 @@ const ids=n=>each(n,x=>{x.id=NEXT++;if(!x.attrs)x.attrs={}});
 const byId=id=>{let f=null;each(root,n=>{if(n.id===id)f=n});return f};
 const visibleLeaves=n=>(!n.children.length||n.collapsed)?[n]:n.children.flatMap(visibleLeaves);
 const disp=n=>{let s=n.name||"";return opts.underscores?s.replace(/_/g," "):s};
-const ser=n=>({id:n.id,name:n.name,len:n.len,support:n.support,attrs:n.attrs,color:n.color,lc:n.lc,bg:n.bg,collapsed:n.collapsed,label:n.label,children:n.children.map(ser)});
+const ser=n=>({id:n.id,name:n.name,len:n.len,support:n.support,attrs:n.attrs,color:n.color,lc:n.lc,bg:n.bg,hlMode:n.hlMode,ts:n.ts,collapsed:n.collapsed,label:n.label,children:n.children.map(ser)});
 const des=o=>{const n=Object.assign({},o,{children:o.children.map(des)});return n};
-const snap=()=>JSON.stringify({t:ser(root),legend,ranges});
-function restoreSnap(str){const s=JSON.parse(str);root=relink(des(s.t));legend=s.legend||[];ranges=s.ranges||[];selected=selected&&byId(selected.id)}
+const snap=()=>JSON.stringify({t:ser(root),legend,hlLegend,ranges});
+function restoreSnap(str){const s=JSON.parse(str);root=relink(des(s.t));legend=s.legend||[];hlLegend=s.hlLegend||[];ranges=s.ranges||[];selected=selected&&byId(selected.id)}
 function updUR(){$("#undo").disabled=!undoStack.length;$("#redo").disabled=!redoStack.length}
 function pushUndo(){undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];updUR()}
 function undo(){if(!undoStack.length)return;redoStack.push(snap());restoreSnap(undoStack.pop());updUR();afterChange();toast("Undone")}
 function redo(){if(!redoStack.length)return;undoStack.push(snap());restoreSnap(redoStack.pop());updUR();afterChange();toast("Redone")}
-function saveLocal(){try{localStorage.setItem("canopy.opts",JSON.stringify(opts));if(root)localStorage.setItem("canopy.tree",JSON.stringify({t:ser(root),legend,ranges}))}catch(e){}}
+function saveLocal(){try{localStorage.setItem("canopy.opts",JSON.stringify(opts));if(root)localStorage.setItem("canopy.tree",JSON.stringify({t:ser(root),legend,hlLegend,ranges}))}catch(e){}}
 
 function loadText(text,label){
   try{
@@ -762,39 +858,13 @@ function loadText(text,label){
 }
 function afterChange(refit){
   hasLens=false;each(root,n=>{if(n.parent&&n.len>0)hasLens=true});
-  renderStats();renderLegendEd();updGrpPreview();render();if(refit)fit();renderSel();saveLocal();
+  renderStats();renderLegendEd();renderHlLegendEd();updGrpPreview();render();if(refit)fit();renderSel();saveLocal();
 }
 
 /* ---------- names, groups, colours ---------- */
-const ACC=/^[A-Z]{1,6}_?\d{3,}(\.\d+)?$/;
-const words=n=>String(n||"").split(/[\s_]+/).filter(Boolean);
-function accOf(name){const w=words(name);return w.length&&ACC.test(w[0])?w[0]:""}
-function genusOf(name){const w=words(name);for(const t of w){if(ACC.test(t)||/^\d/.test(t))continue;if(/^[A-Z][a-z]+$/.test(t))return t}return w[0]||""}
-function groupKey(name,by){const w=words(name);
-  if(by==="genus")return genusOf(name);
-  if(by==="species"){const g=genusOf(name);let j=w.indexOf(g)+1;if(/^(cf|aff|nr)\.?$/i.test(w[j]||""))j++;const sp=w[j]||"";return /^[a-z]/.test(sp)&&!/^(sp|spp)\.?$/.test(sp)?g+" "+sp:g+" sp."}
-  if(by==="prefix")return String(name||"").split("_")[0];
-  const k=(+by.slice(1)||1)-1;return w[k]||""}
 function collName(n){const cnt=new Map();tipsOf(n).forEach(x=>{const g=genusOf(x.name);cnt.set(g,(cnt.get(g)||0)+1)});
   const gs=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]).filter(Boolean);
   return !gs.length?"Clade":gs.length===1?gs[0]:gs.length===2?gs.join(" + "):`${gs[0]}, ${gs[1]} +${gs.length-2} genera`}
-// Italic follows nomenclature: genus, subgenus and epithets italic; qualifiers, accessions, codes and suprageneric names upright
-const QUAL=/^(sp|spp|cf|aff|nr|near|var|subsp|ssp|f|forma|group|gr|complex|agg|sl|s\.l|s\.str|sensu|lato|stricto|indet|undet|genera|genus|clade|and|or)\.?$/i;
-const OPENQ=/^(sp|spp|indet|undet)\.?$/i;
-const HIGHER=/(idae|inae|ini|oidea|ina|ptera)$/;
-function taxonHTML(str,manyGenera){
-  let after=false,seenGenus=false,out="";
-  for(const p of String(str).split(/([\s_]+)/)){
-    if(!p)continue;
-    if(/^[\s_]+$/.test(p)){out+=esc(p);continue}
-    const core=p.replace(/^[(\[]+|[),;:\]]+$/g,"");let it=false;
-    if(after||!core||/\d/.test(core)||ACC.test(core))it=false;
-    else if(OPENQ.test(core)){after=true;it=false}
-    else if(QUAL.test(core))it=false;
-    else if(/^[A-Z][a-z-]+$/.test(core)&&!HIGHER.test(core)&&(!seenGenus||manyGenera||/^\(/.test(p))){it=true;seenGenus=true}
-    else if(/^[a-z][a-z-]+$/.test(core)&&seenGenus)it=true;
-    out+=it?`<tspan font-style="italic">${esc(p)}</tspan>`:esc(p)}
-  return out}
 function hslHex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return "#"+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")}
 function makeColours(n){const pal=curPalette().c;if(n<=pal.length)return pal.slice(0,n);const out=[];for(let i=0;i<n;i++)out.push(hslHex((i*137.508)%360,[72,58,82][i%3],[44,56,36][Math.floor(i/3)%3]));return out}
 function hexMix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
@@ -819,7 +889,12 @@ function themeColors(kind){
   return{branch:g("--tree-branch"),text:g("--tree-text"),muted:g("--tree-muted"),hl:g("--hl"),accent:g("--accent"),bg:null,halo:g("--canvas")};
 }
 const mctx=document.createElement("canvas").getContext("2d");
-function textW(s,size,italic){mctx.font=`${italic?"italic ":""}${size}px Inter, Helvetica, Arial, sans-serif`;return mctx.measureText(s).width}
+const TIP_FONTS={sans:"Inter, Helvetica, Arial, sans-serif",arial:"Arial, Helvetica, sans-serif",helvetica:"Helvetica, Arial, sans-serif",times:"'Times New Roman', Times, serif",georgia:"Georgia, 'Times New Roman', serif",courier:"'Courier New', Courier, monospace"};
+const tipFam=()=>TIP_FONTS[opts.tipFont]||TIP_FONTS.sans;
+function tipStyle(n){const ov=(!n.collapsed&&n.ts)||{};
+  return {size:+ov.s||opts.tipSize,bold:n.collapsed?true:ov.b==="on"?true:ov.b==="off"?false:!!opts.tipBold,
+    fam:ov.f&&TIP_FONTS[ov.f]?TIP_FONTS[ov.f]:tipFam(),it:n.collapsed?(opts.italic?"rules":"none"):ov.it||(opts.italic?"rules":"none")}}
+function textW(s,size,italic,bold,fam){mctx.font=`${italic?"italic ":""}${bold?"700 ":""}${size}px ${fam||TIP_FONTS.sans}`;return mctx.measureText(s).width}
 function supColor(v){return v>=95?"#2a9d8f":v>=80?"#8ac926":v>=60?"#f4a261":"#e63946"}
 const fmtSup=s=>{if(!opts.supRound)return String(s);return String(s).split("/").map(p=>{const v=parseFloat(p);if(isNaN(v))return p;return v<=1&&p.includes(".")?v.toFixed(2):String(Math.round(v))}).join("/")};
 const fmtLenD=v=>(+v).toFixed(opts.lenDec);
@@ -837,7 +912,7 @@ function layout(){
   let row=0;(function r(n){if(!n.children.length||n.collapsed){const k=n.collapsed?2:1;n._y=row+k/2;n._k=k;row+=k}else{n.children.forEach(r);n._y=(n.children[0]._y+n.children[n.children.length-1]._y)/2}})(root);
   const rowH=Math.max(opts.tipSize*1.45,4)*opts.yScale;
   const W=Math.max(280,Math.min(900,row*rowH*0.9))*opts.xScale;
-  const labelMax=opts.showTips?Math.max(0,...vis.filter(n=>!n.children.length||n.collapsed).map(n=>textW(n.collapsed?collLabel(n):disp(n),opts.tipSize,opts.italic&&!n.collapsed))):0;
+  const labelMax=opts.showTips?Math.max(0,...vis.filter(n=>!n.children.length||n.collapsed).map(n=>{const st=tipStyle(n);return textW(n.collapsed?collLabel(n):disp(n),st.size,st.it!=="none"&&!n.collapsed,st.bold,st.fam)})):0;
   G={useLen,maxX,rows:row,rowH,W,vis,labelMax};
   if(opts.layout==="circ"){
     const spanR=opts.span*Math.PI/180;G.spanR=spanR;
@@ -895,24 +970,33 @@ function draw(th,forExport){
   const visible=G.vis, setVis=new Set(visible);
   // clade backgrounds + clade bars
   const outerR=L==="circ"?G.R+(opts.showTips?G.labelMax+14:8):0;
+  // "Labels only" highlight: a band behind each tip label instead of the whole clade
+  const hlBand=(lv,color)=>{const x1=G.W+(opts.showTips?G.labelMax+14:8),st=G.spanR/G.rows,d=[];
+    lv.forEach(m=>{if(L==="rect"||L==="slant"){const x=m.collapsed?m._mx/G.maxX*G.W:P(m)[0],xs=(opts.align&&!m.collapsed?G.W:x)+2,y0=(m._y-m._k/2)*G.rowH,y1=(m._y+m._k/2)*G.rowH;
+        d.push(`M${f2(xs)},${f2(y0)}H${f2(x1)}V${f2(y1)}H${f2(xs)}Z`)}
+      else if(L==="circ"){const a0=m._a-st*m._k/2,a1=m._a+st*m._k/2,r=opts.align&&!m.collapsed?G.R:(m.collapsed?G.r0+(m._mx/G.maxX)*(G.R-G.r0):m._r),ri=r+2,ro=outerR,lg=(a1-a0)>Math.PI?1:0;
+        const [ax,ay]=polar(ro,a0),[bx,by]=polar(ro,a1),[cx,cy]=polar(ri,a1),[dx,dy]=polar(ri,a0);
+        d.push(`M${f2(ax)},${f2(ay)}A${f2(ro)},${f2(ro)} 0 ${lg} 1 ${f2(bx)},${f2(by)}L${f2(cx)},${f2(cy)}A${f2(ri)},${f2(ri)} 0 ${lg} 0 ${f2(dx)},${f2(dy)}Z`)}});
+    if(d.length)out.bg.push(`<path d="${d.join("")}" fill="${color}" fill-opacity="0.2"/>`)};
+  const labelsOnly=o=>(o.hlMode||opts.hlMode)==="labels"&&L!=="radial";
   visible.forEach(n=>{
     if(!n.bg&&!(n.label&&n.children.length&&!n.collapsed))return;
     const lv=visibleLeaves(n),first=lv[0],last=lv[lv.length-1];
     if(L==="rect"||L==="slant"){
       const nx=(!n.children.length&&n.parent)?(P(n.parent)[0]+P(n)[0])/2:P(n)[0];const y0=(first._y-first._k/2)*G.rowH,y1=(last._y+last._k/2)*G.rowH;
       const x1=G.W+(opts.showTips?G.labelMax+14:8);
-      if(n.bg)out.bg.push(`<rect x="${f2(nx-6)}" y="${f2(y0)}" width="${f2(x1-nx+6)}" height="${f2(y1-y0)}" rx="5" fill="${n.bg}" fill-opacity="0.2"/>`);
-      if(n.label&&!n.collapsed&&n.children.length){const bx=x1+8;out.extra.push(`<line x1="${bx}" y1="${f2(y0+2)}" x2="${bx}" y2="${f2(y1-2)}" stroke="${n.bg||n.color||th.accent}" stroke-width="4" stroke-linecap="round"/><text x="${bx+8}" y="${f2((y0+y1)/2)}" dy="0.35em" font-size="${fs+1}" font-weight="600" fill="${n.bg||n.color||th.text}" font-family="${fontFam}">${esc(n.label)}</text>`)}
+      if(n.bg){if(labelsOnly(n))hlBand(lv,n.bg);else out.bg.push(`<rect x="${f2(nx-6)}" y="${f2(y0)}" width="${f2(x1-nx+6)}" height="${f2(y1-y0)}" rx="5" fill="${n.bg}" fill-opacity="0.2"/>`)}
+      if(n.label&&!n.collapsed&&n.children.length){const bx=x1+8;out.extra.push(`<line x1="${bx}" y1="${f2(y0+2)}" x2="${bx}" y2="${f2(y1-2)}" stroke="${n.bg||n.color||th.accent}" stroke-width="4" stroke-linecap="round"/><text x="${bx+8}" y="${f2((y0+y1)/2)}" dy="0.35em" font-size="${fs+1}" font-weight="600" fill="${n.bg||n.color||th.text}" font-family="${fontFam}" class="clabel" data-id="${n.id}">${esc(n.label)}</text>`)}
     }else if(L==="circ"){
       const st=G.spanR/G.rows;const a0=first._a-st*first._k/2,a1=last._a+st*last._k/2;const ri=Math.max(0,((!n.children.length&&n.parent)?(n.parent._r+n._r)/2:n._r)-6),ro=outerR;
       const large=(a1-a0)>Math.PI?1:0;const [x0,y0]=polar(ro,a0),[x1,y1]=polar(ro,a1),[x2,y2]=polar(ri,a1),[x3,y3]=polar(ri,a0);
-      if(n.bg)out.bg.push(`<path d="M${f2(x0)},${f2(y0)}A${f2(ro)},${f2(ro)} 0 ${large} 1 ${f2(x1)},${f2(y1)}L${f2(x2)},${f2(y2)}A${f2(ri)},${f2(ri)} 0 ${large} 0 ${f2(x3)},${f2(y3)}Z" fill="${n.bg}" fill-opacity="0.2"/>`);
+      if(n.bg){if(labelsOnly(n))hlBand(lv,n.bg);else out.bg.push(`<path d="M${f2(x0)},${f2(y0)}A${f2(ro)},${f2(ro)} 0 ${large} 1 ${f2(x1)},${f2(y1)}L${f2(x2)},${f2(y2)}A${f2(ri)},${f2(ri)} 0 ${large} 0 ${f2(x3)},${f2(y3)}Z" fill="${n.bg}" fill-opacity="0.2"/>`)}
       if(n.label&&!n.collapsed&&n.children.length){const rb=ro+8;const [p0x,p0y]=polar(rb,a0+st*0.2),[p1x,p1y]=polar(rb,a1-st*0.2);const c=n.bg||n.color||th.accent;
         out.extra.push(`<path d="M${f2(p0x)},${f2(p0y)}A${f2(rb)},${f2(rb)} 0 ${large} 1 ${f2(p1x)},${f2(p1y)}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`);
         const am=(a0+a1)/2,[tx,ty]=polar(rb+10,am);const flip=Math.cos(am)<0;const deg=am*180/Math.PI+(flip?180:0);
-        out.extra.push(`<text transform="translate(${f2(tx)},${f2(ty)}) rotate(${f2(deg)})" text-anchor="${flip?"end":"start"}" dy="0.35em" font-size="${fs+1}" font-weight="600" fill="${n.bg||n.color||th.text}" font-family="${fontFam}">${esc(n.label)}</text>`)}
+        out.extra.push(`<text transform="translate(${f2(tx)},${f2(ty)}) rotate(${f2(deg)})" text-anchor="${flip?"end":"start"}" dy="0.35em" font-size="${fs+1}" font-weight="600" fill="${n.bg||n.color||th.text}" font-family="${fontFam}" class="clabel" data-id="${n.id}">${esc(n.label)}</text>`)}
     }else if(L==="radial"&&n.label&&!n.collapsed){
-      out.extra.push(`<text x="${f2(n._px)}" y="${f2(n._py-8)}" text-anchor="middle" font-size="${fs+1}" font-weight="600" fill="${n.bg||n.color||th.text}" font-family="${fontFam}" paint-order="stroke" stroke="${th.bg||"rgba(255,255,255,0.6)"}" stroke-width="3">${esc(n.label)}</text>`)}
+      out.extra.push(`<text x="${f2(n._px)}" y="${f2(n._py-8)}" text-anchor="middle" font-size="${fs+1}" font-weight="600" fill="${n.bg||n.color||th.text}" font-family="${fontFam}" class="clabel" data-id="${n.id}" paint-order="stroke" stroke="${th.bg||"rgba(255,255,255,0.6)"}" stroke-width="3">${esc(n.label)}</text>`)}
   });
   // range highlights and labels
   ranges.forEach(r=>{const info=rangeInfo(r.a,r.b);if(!info)return;const first=info.lv[0],last=info.lv[info.lv.length-1];
@@ -920,13 +1004,13 @@ function draw(th,forExport){
     if(L==="rect"||L==="slant"){
       const nx=Math.min(...info.max.map(m=>startOf(m)?(P(m.parent)[0]+P(m)[0])/2:P(m)[0]));
       const y0=(first._y-first._k/2)*G.rowH,y1=(last._y+last._k/2)*G.rowH,x1=G.W+(opts.showTips?G.labelMax+14:8);
-      if(r.bg)out.bg.push(`<rect x="${f2(nx-6)}" y="${f2(y0)}" width="${f2(x1-nx+6)}" height="${f2(y1-y0)}" rx="5" fill="${r.bg}" fill-opacity="0.2"/>`);
+      if(r.bg){if(labelsOnly(r))hlBand(info.lv,r.bg);else out.bg.push(`<rect x="${f2(nx-6)}" y="${f2(y0)}" width="${f2(x1-nx+6)}" height="${f2(y1-y0)}" rx="5" fill="${r.bg}" fill-opacity="0.2"/>`)}
       if(r.label){const bx=x1+8;out.extra.push(`<line x1="${bx}" y1="${f2(y0+2)}" x2="${bx}" y2="${f2(y1-2)}" stroke="${r.bg||th.accent}" stroke-width="4" stroke-linecap="round"/><text x="${bx+8}" y="${f2((y0+y1)/2)}" dy="0.35em" font-size="${fs+1}" font-weight="600" fill="${r.bg||th.text}" font-family="${fontFam}">${esc(r.label)}</text>`)}
     }else if(L==="circ"){
       const st=G.spanR/G.rows,a0=first._a-st*first._k/2,a1=last._a+st*last._k/2;
       const ri=Math.max(0,Math.min(...info.max.map(m=>startOf(m)?(m.parent._r+m._r)/2:m._r))-6),ro=outerR,large=(a1-a0)>Math.PI?1:0;
       const [x0,y0]=polar(ro,a0),[x1,y1]=polar(ro,a1),[x2,y2]=polar(ri,a1),[x3,y3]=polar(ri,a0);
-      if(r.bg)out.bg.push(`<path d="M${f2(x0)},${f2(y0)}A${f2(ro)},${f2(ro)} 0 ${large} 1 ${f2(x1)},${f2(y1)}L${f2(x2)},${f2(y2)}A${f2(ri)},${f2(ri)} 0 ${large} 0 ${f2(x3)},${f2(y3)}Z" fill="${r.bg}" fill-opacity="0.2"/>`);
+      if(r.bg){if(labelsOnly(r))hlBand(info.lv,r.bg);else out.bg.push(`<path d="M${f2(x0)},${f2(y0)}A${f2(ro)},${f2(ro)} 0 ${large} 1 ${f2(x1)},${f2(y1)}L${f2(x2)},${f2(y2)}A${f2(ri)},${f2(ri)} 0 ${large} 0 ${f2(x3)},${f2(y3)}Z" fill="${r.bg}" fill-opacity="0.2"/>`)}
       if(r.label){const rb=ro+8,c=r.bg||th.accent;const [p0x,p0y]=polar(rb,a0+st*0.2),[p1x,p1y]=polar(rb,a1-st*0.2);
         out.extra.push(`<path d="M${f2(p0x)},${f2(p0y)}A${f2(rb)},${f2(rb)} 0 ${large} 1 ${f2(p1x)},${f2(p1y)}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`);
         const am=(a0+a1)/2,[tx,ty]=polar(rb+10,am),flip=Math.cos(am)<0,deg=am*180/Math.PI+(flip?180:0);
@@ -974,13 +1058,13 @@ function draw(th,forExport){
         if(opts.align&&!n.collapsed&&G.R-n._r>2){const [s0,s1]=polar(n._r+2,a),[e0,e1]=polar(G.R,a);out.lab.push(`<line x1="${f2(s0)}" y1="${f2(s1)}" x2="${f2(e0)}" y2="${f2(e1)}" stroke="${th.muted}" stroke-width="0.8" stroke-dasharray="1.5 3"/>`)}}
       else{a=n._ang;const b=n.collapsed?base:[n._px,n._py];px=b[0]+6*Math.cos(a);py=b[1]+6*Math.sin(a)}
       const flip=Math.cos(a)<0;rot=a*180/Math.PI+(flip?180:0);anchor=flip?"end":"start";tx=px;ty=py}
-    const it=opts.italic&&!n.collapsed?' font-style="italic"':"";const fw=n.collapsed?' font-weight="600"':"";
+    const st=tipStyle(n),tfs=st.size,it=st.it!=="none"&&!n.collapsed?' font-style="italic"':"",bold=st.bold,fw=n.collapsed?(opts.tipBold?' font-weight="700"':' font-weight="600"'):bold?' font-weight="700"':"",tf=st.fam;
     const tr=rot?`transform="translate(${f2(tx)},${f2(ty)}) rotate(${f2(rot)})"`:`x="${f2(tx)}" y="${f2(ty)}"`;
-    if(searchHits.has(n)&&!forExport){const w=textW(label,fs,!!it)+6,h=fs*1.3;const rx=anchor==="end"?-w+3:-3;
+    if(searchHits.has(n)&&!forExport){const w=textW(label,tfs,!!it,bold,tf)+6,h=tfs*1.3;const rx=anchor==="end"?-w+3:-3;
       out.lab.push(`<rect ${rot?`transform="translate(${f2(tx)},${f2(ty)}) rotate(${f2(rot)})"`:`transform="translate(${f2(tx)},${f2(ty)})"`} x="${f2(rx)}" y="${f2(-h/2)}" width="${f2(w)}" height="${f2(h)}" rx="3" fill="${th.hl}"/>`)}
-    if(!rot){const w=textW(label,fs,!!it);tipBoxes.push([tx-(anchor==="end"?w:0)-1,ty-fs*0.6,tx+(anchor==="end"?0:w)+1,ty+fs*0.6])}
-    const body=opts.italic&&(!n.collapsed||(!n.label&&!n.name))?taxonHTML(label,n.collapsed):esc(label);
-    out.lab.push(`<text class="tip" data-id="${n.id}" ${tr} dy="0.35em" text-anchor="${anchor}" font-size="${fs}"${fw} fill="${(n.collapsed?(n.lc||n.color):n.lc)||th.text}" font-family="${fontFam}">${body}</text>`);
+    if(!rot){const w=textW(label,tfs,!!it,bold,tf);tipBoxes.push([tx-(anchor==="end"?w:0)-1,ty-tfs*0.6,tx+(anchor==="end"?0:w)+1,ty+tfs*0.6])}
+    const body=n.collapsed?(opts.italic&&!n.label&&!n.name?taxonHTML(label,true):esc(label)):st.it==="rules"?taxonHTML(label,false):st.it==="all"?`<tspan font-style="italic">${esc(label)}</tspan>`:esc(label);
+    out.lab.push(`<text class="tip" data-id="${n.id}" ${tr} dy="0.35em" text-anchor="${anchor}" font-size="${tfs}"${fw} fill="${(n.collapsed?(n.lc||n.color):n.lc)||th.text}" font-family="${tf}">${body}</text>`);
   });
   // support + branch lengths, placed so they do not collide
   G.hiddenNums=0;
@@ -1042,16 +1126,20 @@ function decorations(th,bb){
     else{const items=opts.supMode==="single"?[{color:opts.supSingle,label:opts.supMin>0?`≥${opts.supMin}`:"Supported node"}]:supClassLabels().filter(c=>{const m=parseFloat(c.label.replace(/[^\d.]/g,""));return !(c.label.startsWith("<")&&m<=opts.supMin)});
       items.forEach(c=>{g.push(symbol(opts.supShape,x+r,y-ks*0.35,r,c.color,ol)+`<text x="${f2(x+r*2+6)}" y="${f2(y)}" font-size="${ks}" fill="${th.text}" font-family="${fontFam}">${esc(c.label)}</text>`);x+=r*2+12+textW(c.label,ks)+10})}
     parts.push(wrap("support",g.join("")))}
-  if(opts.showLegend&&legend.length){
-    const ls=Math.max(10,fs),rh=ls*1.45,n=legend.length,title=(opts.legendTitle||"").trim();
-    let cols=opts.legendCols==="auto"?Math.max(1,Math.ceil(n*rh/Math.max(bb.height,rh*14))):Math.max(1,+opts.legendCols||1);
-    const per=Math.ceil(n/cols),it=opts.italic&&legend.some(e=>e.taxon)?' font-style="italic"':"";
-    const colW=Math.max(...legend.map(g=>textW(g.name,ls,!!it)))+ls+26;
-    const lx=bb.x+bb.width+30;let ly0=bb.y+6;const g=[];
-    if(title){g.push(`<text x="${f2(lx)}" y="${f2(ly0)}" font-size="${ls}" font-weight="700" fill="${th.text}" font-family="${fontFam}">${esc(title)}</text>`);ly0+=ls*1.5}
-    legend.forEach((e,i)=>{const c=Math.floor(i/per),r=i%per,x=lx+c*colW,yy=ly0+r*rh;
-      g.push(`<rect x="${f2(x)}" y="${f2(yy-ls*0.8)}" width="${ls}" height="${ls}" rx="3" fill="${e.color}"/><text x="${f2(x+ls+8)}" y="${f2(yy)}" font-size="${ls}" fill="${th.text}" font-family="${fontFam}">${opts.italic&&e.taxon?taxonHTML(e.name,false):esc(e.name)}</text>`)});
-    parts.push(wrap("legend",g.join("")))}
+  // Two legends: branch/label colours, and highlights. Each has its own title and can be dragged separately.
+  const LF={serif:"Georgia, 'Times New Roman', serif",mono:"Menlo, Consolas, 'Courier New', monospace"}[opts.legFont]||fontFam;
+  const ls=+opts.legSize>0?+opts.legSize:Math.max(10,fs),lts=+opts.legTitleSize>0?+opts.legTitleSize:ls,rh=ls*1.45;
+  const legBlock=(kind,items,title,lx,ly)=>{
+    const n=items.length;let cols=opts.legendCols==="auto"?Math.max(1,Math.ceil(n*rh/Math.max(bb.height,rh*14))):Math.max(1,+opts.legendCols||1);
+    const per=Math.ceil(n/cols),colW=Math.max(...items.map(g=>textW(g.name,ls,opts.italic&&g.taxon)))+ls+26;const g=[];let y=ly;
+    if(title){g.push(`<text x="${f2(lx)}" y="${f2(y)}" font-size="${lts}" font-weight="${opts.legTitleBold?700:400}"${opts.legTitleItalic?' font-style="italic"':""} fill="${opts.legTitleColor||th.text}" font-family="${LF}" data-leg="${kind}:t">${esc(title)}</text>`);y+=Math.max(lts,ls)*1.5}
+    items.forEach((e,i)=>{const c=Math.floor(i/per),r=i%per,x=lx+c*colW,yy=y+r*rh;
+      const swatch=kind==="h"?`<rect x="${f2(x)}" y="${f2(yy-ls*0.8)}" width="${ls}" height="${ls}" rx="3" fill="${e.color}" fill-opacity="0.3" stroke="${e.color}" stroke-width="1.2"/>`:`<rect x="${f2(x)}" y="${f2(yy-ls*0.8)}" width="${ls}" height="${ls}" rx="3" fill="${e.color}"/>`;
+      g.push(swatch+`<text x="${f2(x+ls+8)}" y="${f2(yy)}" font-size="${ls}" fill="${opts.legTextColor||th.text}" font-family="${LF}" data-leg="${kind}:${i}">${opts.italic&&e.taxon?taxonHTML(e.name,false):esc(e.name)}</text>`)});
+    return {svg:g.join(""),h:(y-ly)+per*rh}};
+  const lx=bb.x+bb.width+30;let ly=bb.y+6;
+  if(opts.showLegend&&legend.length){const L1=legBlock("c",legend,(opts.legendTitle||"").trim(),lx,ly);parts.push(wrap("legend",L1.svg));ly+=L1.h+ls*1.2}
+  if(opts.showHlLegend&&hlLegend.length){const L2=legBlock("h",hlLegend,(opts.hlTitle||"").trim(),lx,ly);parts.push(wrap("hlegend",L2.svg))}
   return parts.join("");
 }
 
@@ -1091,28 +1179,31 @@ function renderRangeCard(){
   const r=findRange(),tips=info.lv.flatMap(n=>tipsOf(n)),m0=info.max[0];
   const curCol=selScope==="labels"?m0.lc:m0.color,bgCur=r&&r.bg;
   const sw=(kind,cur,lab)=>curPalette().c.map(h=>`<button type="button" data-${kind}="${h}" style="background:${h}" title="${h}" aria-label="${lab} ${h}"></button>`).join("")+`<input type="color" data-${kind}pick value="${cur||"#6a3fe0"}" aria-label="Custom ${lab.toLowerCase()} colour">`;
-  const legCol=bgCur||m0.lc||m0.color,legName=(legend.find(g=>g.color===legCol)||{}).name||"";
+  const legCol=m0.lc||m0.color,legName=(legend.find(g=>g.color===legCol)||{}).name||"";
   const ids=tips.map(x=>accOf(x.name)).filter(Boolean);
   c.innerHTML=`<h4><span>Range of ${tips.length} tips</span><button class="btn sm" type="button" data-sel="close" aria-label="Close">✕</button></h4>
     <div class="meta">${esc(disp(info.lv[0]))} → ${esc(disp(info.lv[info.lv.length-1]))}${info.max.length>1?` · ${info.max.length} separate clades or tips`:""}</div>
     <div class="seg" role="group" aria-label="Colour applies to">${[["both","Branches + labels"],["branches","Branches only"],["labels","Labels only"]].map(([v,l])=>`<button type="button" data-scope="${v}" aria-pressed="${selScope===v}">${l}</button>`).join("")}</div>
     <div class="swatches"><span class="lab">Colour</span>${sw("col",curCol,"Colour")}</div>
+    <input type="text" id="selLegend" placeholder="Name this colour in the colour legend" value="${esc(legName)}" aria-label="Legend name for this colour">
     <div class="swatches"><span class="lab">Highlight</span>${sw("bg",bgCur,"Highlight")}</div>
+    ${hlCardHTML(bgCur,r&&r.hlMode)}
     <input type="text" id="rangeLabel" placeholder="Label for this range, e.g. Orthocladiinae" value="${esc((r&&r.label)||"")}" aria-label="Range label">
-    <input type="text" id="selLegend" placeholder="Name this colour in the legend" value="${esc(legName)}" aria-label="Legend name for this colour">
     <div class="acts"><button class="btn" type="button" data-sel="rmRange" ${r?"":"disabled"}>Remove highlight</button><button class="btn" type="button" data-sel="clear">Clear colour</button><button class="btn" type="button" data-sel="close">Done</button></div>
     <p class="hint" style="margin:0">Shift-click another tip or branch to change the range.</p>
     <details class="tiplist"><summary>Tip names (${tips.length})</summary><textarea readonly id="tipNames" aria-label="Tip names">${esc(tips.map(x=>x.name).join("\n"))}</textarea>
       <div class="acts"><button class="btn" type="button" data-sel="copyNames">Copy names</button>${ids.length?`<button class="btn" type="button" data-sel="copyIds">Copy IDs (${ids.length})</button>`:""}</div></details>`;
   c.hidden=false;
   $("#rangeLabel").addEventListener("change",e=>{pushUndo();ensureRange().label=e.target.value.trim()||undefined;cleanupRanges();afterChange()});
-  $("#selLegend").addEventListener("change",e=>{const rr=findRange(),col=(rr&&rr.bg)||m0.lc||m0.color;if(!col){toast("Choose a colour first, then name it");return}
+  bindHlCard(()=>{const rr=findRange();return rr&&rr.bg});
+  $("#selLegend").addEventListener("change",e=>{const col=m0.lc||m0.color;if(!col){toast("Choose a colour first, then name it");return}
     pushUndo();const nm=e.target.value.trim(),i=legend.findIndex(g=>g.color===col);
     if(!nm){if(i>=0)legend.splice(i,1)}else if(i>=0)legend[i].name=nm;else legend.push({name:nm,color:col});afterChange();toast(nm?"Legend updated":"Removed from legend")});
 }
 function rangeClick(e){const t=e.target,info=rangeInfo(selRange.a,selRange.b);if(!info)return;
   const sc=t.closest("[data-scope]");if(sc){selScope=sc.dataset.scope;renderSel();return}
   if(t.dataset.col){pushUndo();info.max.forEach(m=>colourClade(m,t.dataset.col,selScope));afterChange();return}
+  const hm=t.closest("[data-hlmode]");if(hm){pushUndo();ensureRange().hlMode=hm.dataset.hlmode;afterChange();return}
   if(t.dataset.bg){pushUndo();const r=ensureRange(),c=t.dataset.bg;r.bg=r.bg===c?undefined:c;
     if(r.bg){let n=0;info.max.forEach(m=>each(m,x=>{if(x.bg===c){x.bg=undefined;n++}}));if(n)toast("Merged the matching clade highlight into this range")}
     cleanupRanges();afterChange();return}
@@ -1124,6 +1215,29 @@ function rangeClick(e){const t=e.target,info=rangeInfo(selRange.a,selRange.b);if
   if(s==="copyNames")copyText(tips.map(x=>x.name).join("\n"),$("#tipNames"));
   if(s==="copyIds")copyText(tips.map(x=>accOf(x.name)).filter(Boolean).join("\n"),$("#tipNames"));
 }
+const hlCardHTML=(bg,mode)=>bg?`<div class="seg" role="group" aria-label="Highlight covers">${[["clade","Whole clade"],["labels","Labels only"]].map(([v,l])=>`<button type="button" data-hlmode="${v}" aria-pressed="${(mode||opts.hlMode)===v}">${l}</button>`).join("")}</div>
+    <input type="text" id="selHlLegend" placeholder="Name this highlight, e.g. a subfamily" value="${esc((hlLegend.find(g=>g.color===bg)||{}).name||"")}" aria-label="Highlight legend name">`:"";
+function bindHlCard(getBg){const inp=$("#selHlLegend");if(!inp)return;inp.addEventListener("change",()=>{const col=getBg();if(!col)return;
+  pushUndo();const nm=inp.value.trim(),i=hlLegend.findIndex(g=>g.color===col);
+  if(!nm){if(i>=0)hlLegend.splice(i,1)}else if(i>=0)hlLegend[i].name=nm;else hlLegend.push({name:nm,color:col});
+  afterChange();toast(nm?"Highlight legend updated":"Removed from highlight legend")})}
+/* per-tip label style: overrides the general settings for chosen tips */
+const LS_KEYS={lsIt:"it",lsB:"b",lsF:"f",lsS:"s"};
+function shared(tips,k){const v=tips.map(t=>(t.ts||{})[k]??"");return v.every(x=>x===v[0])?v[0]:null}
+function labelStyleHTML(tips,leaf){const custom=tips.some(t=>t.ts),sel=(id,label,opts2,k)=>{const cur=shared(tips,k);
+    return `<div class="row"><label for="${id}">${label}</label><select id="${id}" style="width:150px">${cur===null?'<option value="" selected>(mixed)</option>':""}${opts2.map(([v,l])=>`<option value="${v}"${cur===v?" selected":""}>${l}</option>`).join("")}</select></div>`};
+  const sz=shared(tips,"s");
+  return `<details class="tiplist lstyle"${custom?" open":""}><summary>Label style${leaf?"":` for all ${tips.length} tips`}${custom?" (custom)":""}</summary>
+    ${sel("lsIt","Italic",[["","General setting"],["rules","Naming rules"],["all","Whole name italic"],["none","Not italic"]],"it")}
+    ${sel("lsB","Bold",[["","General setting"],["on","Bold"],["off","Not bold"]],"b")}
+    ${sel("lsF","Font",[["","General setting"],["sans","Inter"],["arial","Arial"],["helvetica","Helvetica"],["times","Times New Roman"],["georgia","Georgia"],["courier","Courier New"]],"f")}
+    <div class="row"><label for="lsS">Size</label><input type="number" id="lsS" min="4" max="60" step="1" style="width:150px" placeholder="General (${opts.tipSize})" value="${sz?esc(sz):""}"></div>
+    <button class="btn block sm" type="button" data-sel="lsReset"${custom?"":" disabled"}>Reset to general settings</button>
+    <p class="hint">Changes only ${leaf?"this tip":"these tips"}; everything else follows the Labels panel.</p></details>`}
+function setLabelStyle(tips,k,v){pushUndo();tips.forEach(t=>{const ts=Object.assign({},t.ts);if(v===""||v==null)delete ts[k];else ts[k]=v;t.ts=Object.keys(ts).length?ts:undefined});afterChange()}
+function bindLabelStyle(tips){Object.entries(LS_KEYS).forEach(([id,k])=>{const el=$("#"+id);if(!el)return;
+    el.addEventListener("change",()=>{let v=el.value;if(k==="s"){v=v===""?"":Math.max(4,Math.min(60,Math.round(+v)||0))||""}setLabelStyle(tips,k,v===""?"":v)})});
+  const r=$('[data-sel="lsReset"]');if(r)r.addEventListener("click",e=>{e.stopPropagation();pushUndo();tips.forEach(t=>t.ts=undefined);afterChange();toast("Back to the general settings")})}
 function renderSel(){
   const c=$("#selcard");
   if(selRange&&root){renderRangeCard();return}
@@ -1132,15 +1246,17 @@ function renderSel(){
   const title=leaf?disp(n):(n.label||(n.collapsed?collLabel(n):`Clade of ${t} tips`));
   const curCol=selScope==="labels"?n.lc:n.color;
   const sw=(kind,cur,lab)=>curPalette().c.map(h=>`<button type="button" data-${kind}="${h}" style="background:${h}" title="${h}" aria-label="${lab} ${h}"></button>`).join("")+`<input type="color" data-${kind}pick value="${cur||"#6a3fe0"}" aria-label="Custom ${lab.toLowerCase()} colour">`;
-  const legCol=n.lc||n.color||n.bg,legName=(legend.find(g=>g.color===legCol)||{}).name||"";
+  const legCol=n.lc||n.color,legName=(legend.find(g=>g.color===legCol)||{}).name||"";
   const ids=tips.map(x=>accOf(x.name)).filter(Boolean);
   c.innerHTML=`<h4><span>${esc(title)}</span><button class="btn sm" type="button" data-sel="close" aria-label="Close">✕</button></h4>
     <div class="meta">${leaf?"Tip":`${t} tips`}${n.len!=null?` · branch ${esc(fmtLen(n.len))}`:""}${n.support!=null?` · support ${esc(n.support)}`:""}</div>
     <div class="seg" role="group" aria-label="Colour applies to">${[["both","Branches + labels"],["branches","Branches only"],["labels","Labels only"]].map(([v,l])=>`<button type="button" data-scope="${v}" aria-pressed="${selScope===v}">${l}</button>`).join("")}</div>
     <div class="swatches"><span class="lab">Colour</span>${sw("col",curCol,"Colour")}</div>
+    <input type="text" id="selLegend" placeholder="Name this colour in the colour legend" value="${esc(legName)}" aria-label="Legend name for this colour">
     <div class="swatches"><span class="lab">Highlight</span>${sw("bg",n.bg,"Highlight")}</div>
-    <input type="text" id="selLegend" placeholder="Name this colour in the legend" value="${esc(legName)}" aria-label="Legend name for this colour">
-    ${leaf?"":`<input type="text" id="cladeLabel" placeholder="${n.collapsed?"Name for the collapsed clade":"Clade label, e.g. Chironominae"}" value="${esc(n.label||"")}" aria-label="Clade label">`}
+    ${hlCardHTML(n.bg,n.hlMode)}
+    ${leaf?`<input type="text" id="tipRename" value="${esc(n.name||"")}" aria-label="Tip name" title="Rename this tip (or double-click the name on the tree)">`:`<input type="text" id="cladeLabel" placeholder="${n.collapsed?"Name for the collapsed clade":"Clade label, e.g. Chironominae"}" value="${esc(n.label||"")}" aria-label="Clade label">`}
+    ${labelStyleHTML(leaf?[n]:tips,leaf)}
     <div class="acts">
       ${leaf?"":`<button class="btn" type="button" data-sel="collapse">${n.collapsed?"Expand":"Collapse"}</button>`}
       ${leaf?"":`<button class="btn" type="button" data-sel="rotate">Rotate</button>`}
@@ -1155,7 +1271,10 @@ function renderSel(){
       <div class="acts"><button class="btn" type="button" data-sel="copyNames">Copy names</button>${ids.length?`<button class="btn" type="button" data-sel="copyIds">Copy IDs (${ids.length})</button>`:""}</div></details>`}`;
   c.hidden=false;
   const inp=$("#cladeLabel");if(inp)inp.addEventListener("change",()=>{pushUndo();n.label=inp.value.trim()||undefined;afterChange()});
-  const lg=$("#selLegend");lg.addEventListener("change",()=>{const col=n.lc||n.color||n.bg;if(!col){toast("Choose a colour first, then name it");return}
+  bindHlCard(()=>n.bg);
+  bindLabelStyle(leaf?[n]:tips);
+  const rn=$("#tipRename");if(rn)rn.addEventListener("change",()=>renameTip(n,rn.value));
+  const lg=$("#selLegend");lg.addEventListener("change",()=>{const col=n.lc||n.color;if(!col){toast("Choose a colour first, then name it");return}
     pushUndo();const nm=lg.value.trim(),i=legend.findIndex(g=>g.color===col);
     if(!nm){if(i>=0)legend.splice(i,1)}else if(i>=0)legend[i].name=nm;else legend.push({name:nm,color:col});
     afterChange();toast(nm?"Legend updated":"Removed from legend")});
@@ -1182,11 +1301,41 @@ function op(name){
   if(name==="ladderUp"||name==="ladderDown"){pushUndo();ladder(root,name==="ladderUp");afterChange();toast("Ladderized")}
   if(name==="midpoint"){if(!hasLens){toast("Midpoint rooting needs branch lengths");return}pushUndo();root=midpointRoot(root);relink(root);NEXT=Math.max(NEXT,1);each(root,n=>{if(!n.id)n.id=NEXT++});afterChange(true);toast("Rooted at midpoint")}
   if(name==="expandAll"){pushUndo();each(root,n=>{n.collapsed=false});afterChange(true)}
-  if(name==="clearColours"){pushUndo();each(root,n=>{n.color=undefined;n.lc=undefined;n.bg=undefined});legend=[];afterChange();toast("Colours cleared")}
+  if(name==="clearColours"){pushUndo();each(root,n=>{n.color=undefined;n.lc=undefined;n.bg=undefined});legend=[];hlLegend=[];afterChange();toast("Colours cleared")}
   if(name==="autoGroup"){const m=new Map();tipsOf(root).forEach(t=>{const k=groupKey(t.name,opts.grpBy);if(k)m.set(t,k)});
     const n=new Set(m.values()).size;if(n<2){toast("Every tip falls in the same group");return}
     pushUndo();groupColours(m,opts.grpBy==="genus"||opts.grpBy==="species");afterChange();toast(`Coloured ${n} groups`)}
 }
+/* ---------- colour by subfamily (or family / tribe) ---------- */
+const HL_COLS=["#f4a261","#2a9d8f","#9b5de5","#e76f51","#00bbf9","#f15bb5","#8ac926","#ffb703","#577590","#b5838d","#06d6a0","#ef476f"];
+const rankName=()=>({subfamily:"Subfamily",family:"Family",tribe:"Tribe"})[$("#taxRank").value]||"Group";
+function taxTableMap(){const m=new Map();$("#taxTable").value.split(/\r?\n/).forEach(l=>{const p=l.split(/\t|,|;/).map(x=>x.trim());
+  if(p.length<2||!p[0]||!p[1]||p[1]==="?"||/^#/.test(p[0])||/^genus$/i.test(p[0]))return;m.set(p[0].toLowerCase(),p[1])});return m}
+function treeGenera(){return [...new Set(tipsOf(root).map(t=>genusOf(t.name)).filter(g=>/^[A-Z][a-z]+$/.test(g)))].sort()}
+function taxFillList(){const have=taxTableMap(),lines=$("#taxTable").value.split(/\r?\n/).filter(l=>l.trim()&&!/,\s*\?\s*$/.test(l));
+  treeGenera().forEach(g=>{if(!have.has(g.toLowerCase()))lines.push(`${g}, ?`)});$("#taxTable").value=lines.join("\n")}
+// maximal clades whose tips all belong to one group
+function groupBlocks(tipGroup){const pure=new Map();
+  (function up(n){if(!n.children.length){pure.set(n,tipGroup.get(n)||null);return}n.children.forEach(up);
+    const g=pure.get(n.children[0]);pure.set(n,g&&n.children.every(c=>pure.get(c)===g)?g:null)})(root);
+  const blocks=new Map();each(root,n=>{const g=pure.get(n);if(g&&!(n.parent&&pure.get(n.parent)===g)){if(!blocks.has(g))blocks.set(g,[]);blocks.get(g).push(n)}});return blocks}
+const biggest=bl=>bl.slice().sort((a,b)=>tipsOf(b).length-tipsOf(a).length)[0];
+function applyTaxonomy(){if(!root)return;const table=taxTableMap();if(!table.size){$("#taxMsg").textContent="Add at least one line such as: Chironomus, Chironominae";return}
+  const tipGroup=new Map(),tipGenus=new Map();let unknown=0;
+  tipsOf(root).forEach(t=>{const g=genusOf(t.name),grp=table.get(String(g).toLowerCase());if(grp){tipGroup.set(t,grp);tipGenus.set(t,g)}else unknown++});
+  if(!tipGroup.size){$("#taxMsg").textContent="None of the genera in the list match tips in this tree.";return}
+  pushUndo();const both=$("#taxMode").value==="both",R=rankName(),blocks=groupBlocks(tipGroup),label=$("#taxLabels").checked;
+  each(root,n=>{n.bg=undefined;n.hlMode=undefined});
+  if(both){groupColours(tipGenus,true);opts.legendTitle="Genus";
+    const groups=[...blocks.keys()].sort(),cols=groups.length<=HL_COLS.length?HL_COLS:makeColours(groups.length);
+    hlLegend=groups.map((g,i)=>({name:g,color:cols[i%cols.length]}));
+    groups.forEach((g,i)=>blocks.get(g).forEach(n=>n.bg=cols[i%cols.length]));
+    opts.hlTitle=R;opts.showHlLegend=true}
+  else{groupColours(tipGroup,false);opts.legendTitle=R;hlLegend=[]}
+  if(label)blocks.forEach((bl,g)=>{const big=biggest(bl);if(big.children.length&&!big.label)big.label=g});
+  opts.showLegend=true;syncControls();afterChange();
+  const nG=blocks.size;$("#taxMsg").textContent=`Coloured ${tipGroup.size} tips in ${nG} ${R.toLowerCase()} group${nG===1?"":"s"}${unknown?`; ${unknown} tips have a genus that isn't in the list (left as they were)`:""}.`;
+  toast(`Coloured by ${R.toLowerCase()}`)}
 function applyAnnotations(){
   const lines=$("#annot").value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length||!root)return;
   const norm=s=>String(s).toLowerCase().replace(/[_\s]+/g," ").trim();
@@ -1203,6 +1352,11 @@ function renderLegendEd(){
   if(document.activeElement!==$("#legendTitle"))$("#legendTitle").value=opts.legendTitle||"";
   $("#legendEmpty").hidden=!!legend.length;
   $("#legendEd").innerHTML=legend.map((g,i)=>`<div><input type="color" value="${esc(g.color)}" data-li="${i}" aria-label="Colour for ${esc(g.name)}"><input type="text" value="${esc(g.name)}" data-ln="${i}" aria-label="Legend name"><button type="button" class="del" data-ld="${i}" aria-label="Remove ${esc(g.name)}">✕</button></div>`).join("");
+}
+function renderHlLegendEd(){
+  if(document.activeElement!==$("#hlTitle"))$("#hlTitle").value=opts.hlTitle||"";
+  $("#hlLegendEmpty").hidden=!!hlLegend.length;
+  $("#hlLegendEd").innerHTML=hlLegend.map((g,i)=>`<div><input type="color" value="${esc(g.color)}" data-hi="${i}" aria-label="Colour for ${esc(g.name)}"><input type="text" value="${esc(g.name)}" data-hn="${i}" aria-label="Highlight legend name"><button type="button" class="del" data-hd="${i}" aria-label="Remove ${esc(g.name)}">✕</button></div>`).join("");
 }
 function renderClassEd(){
   $("#supClassEd").innerHTML=opts.supClasses.map((c,i)=>`<div class="cls-row"><input type="color" value="${esc(c.color)}" data-ci="${i}" aria-label="Colour for this support class"><span>support ≥</span><input type="number" min="0" max="100" step="1" value="${c.min}" data-cm="${i}" aria-label="Minimum support for this class"></div>`).join("");
@@ -1271,8 +1425,10 @@ let rq=null;
 function syncControls(){
   $$("#layoutSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===opts.layout));
   $$("#supSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===opts.support));
-  ["useLen","align","scaleBar","showTips","italic","underscores","showLens","showLegend","avoid","supRound","supOutline"].forEach(k=>$("#"+k).checked=!!opts[k]);
-  ["supShape","supMode","numPos","legendCols","pngScale","grpBy","supSingle","supLow","supHigh"].forEach(k=>{$("#"+k).value=opts[k]});
+  ["useLen","align","scaleBar","showTips","italic","underscores","showLens","showLegend","avoid","supRound","supOutline","showHlLegend","legTitleBold","legTitleItalic","tipBold"].forEach(k=>$("#"+k).checked=!!opts[k]);
+  ["supShape","supMode","numPos","legendCols","pngScale","grpBy","supSingle","supLow","supHigh","hlMode","legFont","tipFont"].forEach(k=>{$("#"+k).value=opts[k]});
+  $("#legTitleColor").value=opts.legTitleColor||"#1d1733";$("#legTextColor").value=opts.legTextColor||"#1d1733";
+  ["legSize","legTitleSize"].forEach(k=>{$("#"+k).value=+opts[k]||0;$("#"+k+"v").textContent=+opts[k]>0?opts[k]:"Auto"});
   $("#numColor").value=opts.numColor||"#5f5878";if(document.activeElement!==$("#supTitle"))$("#supTitle").value=opts.supTitle||"";
   renderClassEd();syncVis();
   [["lineW",v=>v],["xScale",v=>(+v).toFixed(1)+"×"],["yScale",v=>(+v).toFixed(1)+"×"],["span",v=>v+"°"],["rot",v=>v+"°"],["tipSize",v=>v],["supMin",v=>v],["numSize",v=>v],["lenDec",v=>v],["supSym",v=>v]].forEach(([k,f])=>{$("#"+k).value=opts[k];$("#"+k+"v").textContent=f(opts[k])});
@@ -1284,19 +1440,21 @@ function syncVis(){const sym=opts.support==="dots"||opts.support==="both",num=op
   $("#supSymOpts").hidden=!sym;$("#supNumOpts").hidden=!num;$("#supClassEd").hidden=opts.supMode!=="classes";
   $("#supSingleRow").hidden=opts.supMode!=="single";$("#supGradRow").hidden=opts.supMode!=="gradient"}
 $("#supSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;opts.support=b.dataset.v;syncControls();render();saveLocal()};
-[["supShape"],["supMode"],["numPos"],["legendCols"],["pngScale"],["grpBy"],["supSingle"],["supLow"],["supHigh"],["numColor"],["supTitle"],["legendTitle"]].forEach(([k])=>{
+[["supShape"],["supMode"],["numPos"],["legendCols"],["pngScale"],["grpBy"],["supSingle"],["supLow"],["supHigh"],["numColor"],["supTitle"],["legendTitle"],["hlTitle"],["hlMode"],["legFont"],["tipFont"],["legTitleColor"],["legTextColor"]].forEach(([k])=>{
   $("#"+k).addEventListener("input",e=>{opts[k]=e.target.value;if(k==="supMode")syncVis();if(k==="grpBy")updGrpPreview();if(k!=="pngScale"&&k!=="grpBy"){if(!rq)rq=requestAnimationFrame(()=>{rq=null;render()})}saveLocal()})});
+["legSize","legTitleSize"].forEach(k=>$("#"+k).addEventListener("input",e=>{opts[k]=+e.target.value;$("#"+k+"v").textContent=opts[k]>0?opts[k]:"Auto";if(!rq)rq=requestAnimationFrame(()=>{rq=null;render()});saveLocal()}));
+$("#legColReset").onclick=()=>{opts.legTitleColor="";opts.legTextColor="";syncControls();render();saveLocal()};
 $("#numColorReset").onclick=()=>{opts.numColor="";$("#numColor").value="#5f5878";render();saveLocal()};
 $("#supClassEd").addEventListener("input",e=>{const ci=e.target.dataset.ci,cm=e.target.dataset.cm;
   if(ci!=null)opts.supClasses[ci].color=e.target.value;
   if(cm!=null){const v=Math.max(0,Math.min(100,+e.target.value||0));opts.supClasses[cm].min=v}
   if(!rq)rq=requestAnimationFrame(()=>{rq=null;render()});saveLocal()});
 $("#resetDeco").onclick=()=>{opts.decoPos={};render();saveLocal();toast("Legend positions reset")};
-["useLen","align","scaleBar","showTips","italic","underscores","showLens","showLegend","avoid","supRound","supOutline"].forEach(k=>$("#"+k).addEventListener("change",e=>{opts[k]=e.target.checked;render();if(k==="useLen")fit();saveLocal()}));
+["useLen","align","scaleBar","showTips","italic","underscores","showLens","showLegend","avoid","supRound","supOutline","showHlLegend","legTitleBold","legTitleItalic","tipBold"].forEach(k=>$("#"+k).addEventListener("change",e=>{opts[k]=e.target.checked;render();if(k==="useLen")fit();saveLocal()}));
 [["lineW",v=>v],["xScale",v=>(+v).toFixed(1)+"×"],["yScale",v=>(+v).toFixed(1)+"×"],["span",v=>v+"°"],["rot",v=>v+"°"],["tipSize",v=>v],["supMin",v=>v],["numSize",v=>v],["lenDec",v=>v],["supSym",v=>v]].forEach(([k,f])=>$("#"+k).addEventListener("input",e=>{opts[k]=+e.target.value;$("#"+k+"v").textContent=f(opts[k]);if(!rq)rq=requestAnimationFrame(()=>{rq=null;render()});saveLocal()}));
 $("#palList").onclick=e=>{const b=e.target.closest("[data-pal]");if(!b)return;const old=curPalette().c;opts.palette=b.dataset.pal;const nu=curPalette().c;
-  if(root){const remap=c=>{const i=old.indexOf(c);return i>=0?nu[i%nu.length]:c};each(root,n=>{if(n.color)n.color=remap(n.color);if(n.lc)n.lc=remap(n.lc);if(n.bg)n.bg=remap(n.bg)});legend.forEach(g=>g.color=remap(g.color))}
-  syncControls();renderLegendEd();render();renderSel();saveLocal()};
+  if(root){const remap=c=>{const i=old.indexOf(c);return i>=0?nu[i%nu.length]:c};each(root,n=>{if(n.color)n.color=remap(n.color);if(n.lc)n.lc=remap(n.lc);if(n.bg)n.bg=remap(n.bg)});legend.forEach(g=>g.color=remap(g.color));hlLegend.forEach(g=>g.color=remap(g.color));ranges.forEach(r=>{if(r.bg)r.bg=remap(r.bg)})}
+  syncControls();renderLegendEd();renderHlLegendEd();render();renderSel();saveLocal()};
 $("#legendEd").addEventListener("change",e=>{const i=e.target.dataset.li,j=e.target.dataset.ln;
   if(i!=null){pushUndo();const old=legend[i].color,nu=e.target.value;legend[i].color=nu;each(root,n=>{if(n.color===old)n.color=nu;if(n.lc===old)n.lc=nu;if(n.bg===old)n.bg=nu});afterChange()}
   if(j!=null){pushUndo();const nm=e.target.value.trim()||"Unnamed",e0=legend[j];if(e0.taxon&&words(nm)[0]!==words(e0.name)[0])e0.taxon=false;e0.name=nm;afterChange()}});
@@ -1304,12 +1462,23 @@ $("#legendEd").addEventListener("click",e=>{const d=e.target.closest("[data-ld]"
 $("#legAdd").onclick=()=>{if(!root)return;pushUndo();const used=new Set(legend.map(g=>g.color));const c=makeColours(legend.length+12).find(x=>!used.has(x))||"#6a3fe0";legend.push({name:"New group",color:c});afterChange();
   const ins=$$("#legendEd input[type=text]");const last=ins[ins.length-1];if(last){last.focus();last.select()}};
 $("#legFromTree").onclick=()=>{if(!root)return;const have=new Set(legend.map(g=>g.color)),found=[];
-  each(root,n=>[n.color,n.lc,n.bg].forEach(c=>{if(c&&!have.has(c)){have.add(c);found.push(c)}}));
+  each(root,n=>[n.color,n.lc].forEach(c=>{if(c&&!have.has(c)){have.add(c);found.push(c)}}));
   if(!found.length){toast("Every colour in the tree is already in the legend");return}
   pushUndo();found.forEach((c,i)=>legend.push({name:`Group ${legend.length+1}`,color:c}));afterChange();toast(`Added ${found.length} colour${found.length===1?"":"s"}; rename them below`)};
+$("#hlLegendEd").addEventListener("change",e=>{const i=e.target.dataset.hi,j=e.target.dataset.hn;
+  if(i!=null){pushUndo();const old=hlLegend[i].color,nu=e.target.value;hlLegend[i].color=nu;each(root,n=>{if(n.bg===old)n.bg=nu});ranges.forEach(r=>{if(r.bg===old)r.bg=nu});afterChange()}
+  if(j!=null){pushUndo();hlLegend[j].name=e.target.value.trim()||"Unnamed";afterChange()}});
+$("#hlLegendEd").addEventListener("click",e=>{const d=e.target.closest("[data-hd]");if(!d)return;pushUndo();hlLegend.splice(+d.dataset.hd,1);afterChange()});
+$("#hlFromTree").onclick=()=>{if(!root)return;const have=new Set(hlLegend.map(g=>g.color)),found=[];
+  each(root,n=>{if(n.bg&&!have.has(n.bg)){have.add(n.bg);found.push([n.bg,n.label])}});ranges.forEach(r=>{if(r.bg&&!have.has(r.bg)){have.add(r.bg);found.push([r.bg,r.label])}});
+  if(!found.length){toast("Every highlight is already in the highlight legend");return}
+  pushUndo();found.forEach(([c,l])=>hlLegend.push({name:l||`Highlight ${hlLegend.length+1}`,color:c}));afterChange();toast(`Added ${found.length} highlight${found.length===1?"":"s"}`)};
+$("#hlClear").onclick=()=>{if(!hlLegend.length)return;pushUndo();hlLegend=[];afterChange();toast("Highlight legend cleared")};
 $("#legClear").onclick=()=>{if(!legend.length)return;pushUndo();legend=[];afterChange();toast("Legend cleared")};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-op]");if(b)op(b.dataset.op)});
 $("#applyAnnot").onclick=applyAnnotations;
+$("#taxApply").onclick=applyTaxonomy;$("#taxFill").onclick=()=>{if(root){taxFillList();$("#taxMsg").textContent="Listed every genus in the tree; replace each ? with its group."}};
+$("#taxRank").onchange=()=>{const R=rankName();$("#taxMode").options[0].text=`${R} only`;$("#taxMode").options[1].text=`Genus + ${R.toLowerCase()}`;$("#taxGrp h3").textContent=`Colour by ${R.toLowerCase()}`};
 $("#loadPaste").onclick=()=>{const t=$("#paste").value.trim();if(t)loadText(t,"pasted tree");else $("#loadMsg").textContent="Paste a Newick or NEXUS tree first."};
 $("#loadExample").onclick=()=>{loadText(EXAMPLE,"example tree (insect orders; illustrative values, not a published phylogeny)");$("#paste").value=""};
 function readFile(f){const r=new FileReader();r.onload=()=>loadText(String(r.result),f.name);r.onerror=()=>toast("Couldn't read that file");r.readAsText(f)}
@@ -1326,6 +1495,7 @@ $("#selcard").addEventListener("click",e=>{
   const sc=t.closest("[data-scope]");if(sc){selScope=sc.dataset.scope;renderSel();return}
   if(t.dataset.col){pushUndo();colourClade(n,t.dataset.col,selScope);afterChange();return}
   if(t.dataset.bg){pushUndo();n.bg=n.bg===t.dataset.bg?undefined:t.dataset.bg;afterChange();return}
+  const hm=t.closest("[data-hlmode]");if(hm){pushUndo();n.hlMode=hm.dataset.hlmode;afterChange();return}
   const a=t.closest("[data-sel]");if(!a)return;const s=a.dataset.sel;
   if(s==="close"){select(null);return}
   if(s==="range"){rangeMode=true;toast("Now click the tip or branch where the range ends");return}
@@ -1352,6 +1522,30 @@ $("#q").addEventListener("input",()=>{const q=$("#q").value.trim().toLowerCase()
   if(q&&root)tipsOf(root).forEach(t=>{if(disp(t).toLowerCase().includes(q)||(t.name||"").toLowerCase().includes(q))searchHits.add(t)});
   $("#qn").textContent=q?`${searchHits.size} found`:"";render()});
 
+/* edit labels directly on the tree (double-click) */
+function renameTip(n,text){let v=String(text||"").trim();if(!v||!n){renderSel();return}
+  if(opts.underscores&&/_/.test(n.name||"")||opts.underscores&&!/\s/.test(n.name||""))v=v.replace(/\s+/g,"_");
+  if(v===n.name)return;pushUndo();n.name=v;afterChange();toast("Tip renamed")}
+let editBox=null;
+function editOnTree(el,value,commit){if(editBox)editBox.remove();
+  const r=el.getBoundingClientRect(),inp=document.createElement("input");inp.type="text";inp.value=value;inp.className="onTreeEdit";inp.setAttribute("aria-label","Edit label");
+  const fs=Math.max(12,Math.min(28,r.height*0.85));Object.assign(inp.style,{left:Math.max(4,r.left-4)+"px",top:(r.top+r.height/2-fs*0.85)+"px",fontSize:fs+"px",width:Math.max(160,r.width+60)+"px"});
+  document.body.appendChild(inp);editBox=inp;inp.focus();inp.select();let done=false;
+  const fin=ok=>{if(done)return;done=true;const v=inp.value;inp.remove();editBox=null;if(ok)commit(v)};
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fin(true)}else if(e.key==="Escape"){e.preventDefault();fin(false)}e.stopPropagation()});
+  inp.addEventListener("blur",()=>fin(true))}
+function editTarget(el){
+  if(el.classList.contains("tip")){const n=byId(+el.dataset.id);if(n&&!n.collapsed){editOnTree(el,disp(n),v=>renameTip(n,v));return true}
+    if(n&&n.collapsed){editOnTree(el,n.label||"",v=>{pushUndo();n.label=v.trim()||undefined;afterChange()});return true}}
+  if(el.classList.contains("clabel")){const n=byId(+el.dataset.id);if(n){editOnTree(el,n.label||"",v=>{pushUndo();n.label=v.trim()||undefined;afterChange()});return true}}
+  const lg=el.getAttribute("data-leg");if(lg){const [k,i]=lg.split(":"),list=k==="h"?hlLegend:legend,tk=k==="h"?"hlTitle":"legendTitle";
+    if(i==="t")editOnTree(el,opts[tk]||"",v=>{opts[tk]=v.trim();syncControls();afterChange()});
+    else if(list[+i])editOnTree(el,list[+i].name,v=>{const nm=v.trim();if(!nm)return;pushUndo();const e0=list[+i];if(e0.taxon&&words(nm)[0]!==words(e0.name)[0])e0.taxon=false;e0.name=nm;afterChange()});
+    return true}
+  return false}
+let lastTap=null;
+const isDouble=key=>{const now=Date.now(),dbl=lastTap&&lastTap.k===key&&now-lastTap.t<450;lastTap=dbl?null:{k:key,t:now};return dbl};
+
 /* pan / zoom / click */
 const svg=$("#svg");let drag=null;
 svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
@@ -1364,9 +1558,11 @@ svg.addEventListener("pointermove",e=>{if(!drag)return;pts.set(e.pointerId,[e.cl
   if(drag.moved&&drag.deco){const nd=[drag.d0[0]+dx/view.k,drag.d0[1]+dy/view.k];opts.decoPos[drag.deco]=nd;drag.el.setAttribute("transform",`translate(${f2(nd[0])},${f2(nd[1])})`);return}
   if(drag.moved){view.x=drag.vx+dx;view.y=drag.vy+dy;applyView()}});
 const endDrag=e=>{pts.delete(e.pointerId);if(!drag)return;svg.classList.remove("dragging");
-  if(drag.deco){if(drag.moved)saveLocal();if(!pts.size)drag=null;return}
+  if(drag.deco){if(drag.moved)saveLocal();else if(e.type==="pointerup"){const le=drag.target.closest&&drag.target.closest("[data-leg]");if(le&&isDouble("leg"+le.getAttribute("data-leg")))editTarget(le)}if(!pts.size)drag=null;return}
   if(!drag.moved&&e.type==="pointerup"){const el=drag.target.closest&&drag.target.closest("[data-id]");
     if(el){const node=byId(+el.dataset.id);
+      const editable=el.classList.contains("tip")||el.classList.contains("clabel");
+      if(editable&&!e.shiftKey&&isDouble((el.classList.contains("tip")?"t":"c")+el.dataset.id)&&editTarget(el)){if(!pts.size)drag=null;return}
       if((e.shiftKey||rangeMode)&&(selected||selRange))selectRange(selected||byId(selRange.a),node);else select(node)}
     else if(selected||selRange)select(null)}
   if(!pts.size)drag=null};
@@ -1405,7 +1601,7 @@ $$(".toc a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const 
 /* boot */
 syncControls();initDl();
 let restored=false;
-try{const s=JSON.parse(localStorage.getItem("canopy.tree")||"null");if(s&&s.t){root=relink(des(s.t));legend=s.legend||[];ranges=s.ranges||[];each(root,n=>{NEXT=Math.max(NEXT,(n.id||0)+1);if(!n.children.length&&n.color&&n.lc===undefined)n.lc=n.color});each(root,n=>{if(!n.id)n.id=NEXT++});restored=true;$("#loadMsg").textContent="Reopened your last tree."}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("canopy.tree")||"null");if(s&&s.t){root=relink(des(s.t));legend=s.legend||[];hlLegend=s.hlLegend||[];ranges=s.ranges||[];each(root,n=>{NEXT=Math.max(NEXT,(n.id||0)+1);if(!n.children.length&&n.color&&n.lc===undefined)n.lc=n.color});each(root,n=>{if(!n.id)n.id=NEXT++});restored=true;$("#loadMsg").textContent="Reopened your last tree."}}catch(e){}
 if(restored){afterChange();requestAnimationFrame(fit)}else{loadText(EXAMPLE,"example tree (insect orders; illustrative values, not a published phylogeny)");requestAnimationFrame(fit)}
 })();
 </script>

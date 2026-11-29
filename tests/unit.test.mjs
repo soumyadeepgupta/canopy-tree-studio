@@ -154,3 +154,25 @@ test("matches table rows to tips by name, accession, name without accession, or 
   assert.equal(m.get(names[2])[1], "by genus");
   assert.equal(m.has(names[3]), false);
 });
+
+test("main app: voucher, isolate, strain and the codes after them stay upright", () => {
+  const show = s => stable.taxonHTML(s).replace(/<tspan font-style="italic">([^<]*)<\/tspan>/g, "[$1]");
+  assert.equal(show("Chironomus riparius voucher XL123"), "[Chironomus] [riparius] voucher XL123");
+  assert.equal(show("MN987654.1 Procladius sp. voucher BIOUG01234-A05"), "MN987654.1 [Procladius] sp. voucher BIOUG01234-A05");
+  assert.equal(show("Cricotopus sylvestris isolate WL-12"), "[Cricotopus] [sylvestris] isolate WL-12");
+  assert.equal(show("MT123456.1 Stictochironomus akizukii haplotype H3"), "MT123456.1 [Stictochironomus] [akizukii] haplotype H3");
+  assert.equal(show("PX067973.1 Heterotrissocladius sp. 1XL"), "PX067973.1 [Heterotrissocladius] sp. 1XL");
+  assert.equal(show("OP006245.1 Cricotopus cf. montanus"), "OP006245.1 [Cricotopus] cf. [montanus]");
+  assert.equal(show("Rosa canina var. dumalis"), "[Rosa] [canina] var. [dumalis]");
+  assert.equal(show("Apis mellifera ligustica"), "[Apis] [mellifera] [ligustica]");
+  assert.equal(show("Chironominae"), "Chironominae");
+});
+
+test("main app: names above genus (orders, families, classes) are never italic, genera are", () => {
+  const show = s => stable.taxonHTML(s).replace(/<tspan font-style="italic">([^<]*)<\/tspan>/g, "[$1]");
+  const orders = "Collembola Protura Diplura Archaeognatha Zygentoma Ephemeroptera Odonata Zoraptera Dermaptera Plecoptera Orthoptera Phasmatodea Embioptera Grylloblattodea Mantophasmatodea Mantodea Blattodea Psocodea Thysanoptera Hemiptera Hymenoptera Raphidioptera Megaloptera Neuroptera Coleoptera Strepsiptera Trichoptera Lepidoptera Diptera Mecoptera Siphonaptera".split(" ");
+  for (const o of orders) assert.equal(show(o), o, `${o} is an order`);
+  for (const h of ["Insecta", "Mammalia", "Chironomidae", "Orthocladiinae", "Tanytarsini", "Rosaceae", "Passeriformes", "Ascomycota"]) assert.equal(show(h), h);
+  for (const g of ["Chironomus", "Spodoptera", "Ischnura", "Lucina"]) assert.equal(show(g), `[${g}]`, `${g} is a genus`);
+  assert.equal(show("Lepidoptera Noctuidae Spodoptera litura"), "Lepidoptera Noctuidae [Spodoptera] [litura]");
+});

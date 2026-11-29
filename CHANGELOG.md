@@ -2,9 +2,25 @@
 
 All notable changes to Canopy Tree Studio.
 
+## [1.2.1] - 2026-11-29
+
+### Added
+- **Colour by subfamily** (or family or tribe): *Subfamily only* colours branches by subfamily; *Genus + subfamily* colours branches by genus and highlights each subfamily, splitting non-monophyletic subfamilies into separate highlights. The genus → subfamily list can be pasted from a spreadsheet, typed, or started with *List my genera*; everything stays offline.
+- **Separate highlight legend** with its own title, alongside the colour legend; both can be dragged.
+- **Legend style**: font, text size, title size, bold/italic title, title and text colours.
+- **Highlight extent**: each highlight (and the default) can cover the whole clade or only the tip labels.
+- **Per-tip label style**: from a tip's card, override italics (naming rules, whole name, none), bold, font and size for that tip, or for every tip in a selected clade; *Reset to general settings* undoes it.
+- **Tip label font and bold**: Inter (default), Arial, Helvetica, Times New Roman, Georgia or Courier New, and bold tip labels.
+- **Edit on the tree**: double-click a tip name, clade label, legend entry or legend title to edit it; tips can also be renamed on their card.
+
+### Fixed
+- Italics: *voucher*, *isolate*, *strain*, *haplotype* and similar words, and the codes after them, are no longer italicised; only genus, species and subspecies epithets are.
+- Naming a highlight no longer puts it in the branch-colour legend.
+- Names above genus are no longer italicised: orders such as *Collembola*, *Odonata* or *Mantodea*, classes, phyla and kingdoms, and names with standard rank endings (-idae, -inae, -ini, -oidea, -odea, -aceae, -ales, -iformes, -phyta, -mycota and others). Genera stay italic, including ones that end like order names (*Spodoptera*).
+
 ## [1.3.0-beta.1] - 2026-11-29 (beta, at `/beta/`)
 
-The stable app (1.2.0) is unchanged. The beta stores its tree and settings separately.
+The stable app was unchanged by this beta. The beta stores its tree and settings separately.
 
 ### Added
 - **Data tracks**: colour strips, heatmaps and bar charts beside the tips, in all layouts, from pasted tables or CSV/TSV files. Rows match tips by full name, accession number, name without accession, or genus. Track legends, widths, colour scales, ordering and visibility.
