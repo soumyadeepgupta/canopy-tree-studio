@@ -1,4 +1,9 @@
-<p align="center"><img src="assets/canopy-lockup-light.png" alt="Canopy Tree Studio" width="520"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/canopy-lockup-dark.png">
+    <img src="assets/canopy-lockup-light.png" alt="Canopy Tree Studio" width="520">
+  </picture>
+</p>
 
 <p align="center">A free, colourful phylogenetic tree viewer that runs entirely in your web browser.<br>No installation, no uploads: your trees stay on your computer.</p>
 

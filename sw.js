@@ -1,6 +1,6 @@
 /* Canopy Tree Studio — service worker
    Bump CACHE_VERSION on every release so returning users get the new build. */
-const CACHE_VERSION = 'canopy-v1.1.0';
+const CACHE_VERSION = 'canopy-v1.2.0';
 const SHELL = './';
 
 // Only these are fetched up front; everything else is cached the first time it loads,
