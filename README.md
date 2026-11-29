@@ -53,6 +53,10 @@ If Canopy Tree Studio helped your research, please cite it. GitHub shows a **Cit
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24618952.svg)](https://doi.org/10.5281/zenodo.24618952)
 
+## Acknowledgements
+
+Development of Canopy Tree Studio was assisted by Claude (Anthropic), an AI assistant, which was used to help write and debug code. All code was reviewed, tested and validated by the author, who takes full responsibility for the software.
+
 ## Licence
 
 The code is released under the [MIT License](LICENSE).

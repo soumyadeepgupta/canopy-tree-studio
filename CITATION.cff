@@ -1,5 +1,8 @@
 cff-version: 1.2.0
 message: "If you use Canopy Tree Studio in your research, please cite it as below."
+# Acknowledgement: Development of Canopy Tree Studio was assisted by Claude (Anthropic),
+# an AI assistant, which was used to help write and debug code. All code was reviewed,
+# tested and validated by the author, who takes full responsibility for the software.
 title: "Canopy Tree Studio"
 abstract: "A free, colourful phylogenetic tree viewer that runs entirely in the web browser."
 type: software
