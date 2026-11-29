@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/canopy-lockup-dark.png">
-    <img src="assets/canopy-lockup-light.png" alt="Canopy Tree Studio" width="520">
+    <img src="assets/canopy-lockup-light.png" alt="Canopy Tree Studio" width="400">
   </picture>
 </p>
 
