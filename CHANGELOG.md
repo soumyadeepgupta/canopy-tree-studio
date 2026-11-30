@@ -2,6 +2,16 @@
 
 All notable changes to Canopy Tree Studio.
 
+## [1.3.0-beta.2] - 2026-11-30 (beta, at `/beta/`)
+
+### Added
+- Everything from the main app's 1.2.1: colour by subfamily (genus + subfamily, or subfamily only), a separate highlight legend, legend style, highlights that cover the whole clade or only the labels, editing labels by double-clicking them on the tree, tip-label font and bold, per-tip label style, and the italics fixes.
+- **Large circular example** button in the Open panel: a 400-tip tree coloured by clade, with superfamily highlights and five data rings.
+- Per-tip label style also works on ranges (Shift-click selections).
+
+### Changed
+- Renaming a tip on the tree keeps its original name, so *Restore original names* still works.
+
 ## [1.2.1] - 2026-11-29
 
 ### Added
@@ -16,6 +26,9 @@ All notable changes to Canopy Tree Studio.
 ### Fixed
 - Italics: *voucher*, *isolate*, *strain*, *haplotype* and similar words, and the codes after them, are no longer italicised; only genus, species and subspecies epithets are.
 - Naming a highlight no longer puts it in the branch-colour legend.
+- Opening a new tree clears the previous tree's highlight legend.
+- Colour by subfamily: a subfamily that falls into several parts gets a name and bar on every part (spanning neighbouring tips), and a subfamily with a single specimen is named too.
+- Colour by subfamily: pressing *Colour the tree* again with a corrected list replaces the names it added before, instead of leaving the old ones; labels you typed yourself are kept.
 - Names above genus are no longer italicised: orders such as *Collembola*, *Odonata* or *Mantodea*, classes, phyla and kingdoms, and names with standard rank endings (-idae, -inae, -ini, -oidea, -odea, -aceae, -ales, -iformes, -phyta, -mycota and others). Genera stay italic, including ones that end like order names (*Spodoptera*).
 
 ## [1.3.0-beta.1] - 2026-11-29 (beta, at `/beta/`)

@@ -176,3 +176,9 @@ test("main app: names above genus (orders, families, classes) are never italic, 
   for (const g of ["Chironomus", "Spodoptera", "Ischnura", "Lucina"]) assert.equal(show(g), `[${g}]`, `${g} is a genus`);
   assert.equal(show("Lepidoptera Noctuidae Spodoptera litura"), "Lepidoptera Noctuidae [Spodoptera] [litura]");
 });
+
+test("beta: the same italics rules as the main app", () => {
+  const show = s => beta.taxonHTML(s).replace(/<tspan font-style="italic">([^<]*)<\/tspan>/g, "[$1]");
+  for (const name of ["Chironomus riparius voucher XL123", "Collembola", "Mantodea", "Lepidoptera Noctuidae Spodoptera litura", "PX067973.1 Heterotrissocladius sp. 1XL"])
+    assert.equal(show(name), stable.taxonHTML(name).replace(/<tspan font-style="italic">([^<]*)<\/tspan>/g, "[$1]"), name);
+});

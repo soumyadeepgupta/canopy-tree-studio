@@ -49,7 +49,7 @@
 
 New features are tested in a separate [beta version](https://soumyadeepgupta.github.io/canopy-tree-studio/beta/) before they reach the main app. The beta saves its work separately, so trying it never changes your trees or settings in the main app.
 
-The beta adds:
+The beta has everything in the main app, and adds:
 - **Data beside the tree**: colour strips, heatmaps and bar charts from a spreadsheet or CSV/TSV file, matched to tips by name, accession number or genus
 - **Pruning**: delete tips or clades, keep only one clade, delete tips whose name contains some text
 - **Merge weak nodes** below a support value into polytomies
@@ -58,6 +58,7 @@ The beta adds:
 - **Several trees in one file** (bootstrap replicates, BEAST/MrBayes samples)
 - **Project files** that save everything and reopen later
 - **PDF export**
+- A **large circular example** (400 tips, coloured by clade, five data rings) next to the Example tree button
 
 Please [report problems](https://github.com/soumyadeepgupta/canopy-tree-studio/issues/new/choose) with the beta. Features move into the main app once they have proved reliable.
 

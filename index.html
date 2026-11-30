@@ -836,7 +836,7 @@ const ids=n=>each(n,x=>{x.id=NEXT++;if(!x.attrs)x.attrs={}});
 const byId=id=>{let f=null;each(root,n=>{if(n.id===id)f=n});return f};
 const visibleLeaves=n=>(!n.children.length||n.collapsed)?[n]:n.children.flatMap(visibleLeaves);
 const disp=n=>{let s=n.name||"";return opts.underscores?s.replace(/_/g," "):s};
-const ser=n=>({id:n.id,name:n.name,len:n.len,support:n.support,attrs:n.attrs,color:n.color,lc:n.lc,bg:n.bg,hlMode:n.hlMode,ts:n.ts,collapsed:n.collapsed,label:n.label,children:n.children.map(ser)});
+const ser=n=>({id:n.id,name:n.name,len:n.len,support:n.support,attrs:n.attrs,color:n.color,lc:n.lc,bg:n.bg,hlMode:n.hlMode,ts:n.ts,taxLabel:n.taxLabel,collapsed:n.collapsed,label:n.label,children:n.children.map(ser)});
 const des=o=>{const n=Object.assign({},o,{children:o.children.map(des)});return n};
 const snap=()=>JSON.stringify({t:ser(root),legend,hlLegend,ranges});
 function restoreSnap(str){const s=JSON.parse(str);root=relink(des(s.t));legend=s.legend||[];hlLegend=s.hlLegend||[];ranges=s.ranges||[];selected=selected&&byId(selected.id)}
@@ -850,7 +850,7 @@ function loadText(text,label){
   try{
     const {root:r,count}=parseTreeText(text);
     if(!r.children.length)throw new Error("That tree has only one tip.");
-    root=relink(r);NEXT=1;ids(root);treeCount=count;legend=[];ranges=[];selected=null;selRange=null;rangeMode=false;undoStack=[];redoStack=[];updUR();
+    root=relink(r);NEXT=1;ids(root);treeCount=count;legend=[];hlLegend=[];ranges=[];selected=null;selRange=null;rangeMode=false;undoStack=[];redoStack=[];updUR();
     const tc=tipsOf(root).length;
     $("#loadMsg").textContent=`Loaded ${label||"tree"}: ${tc} tips${count>1?` (first of ${count} trees)`:""}.`;
     afterChange(true);
@@ -1005,16 +1005,16 @@ function draw(th,forExport){
       const nx=Math.min(...info.max.map(m=>startOf(m)?(P(m.parent)[0]+P(m)[0])/2:P(m)[0]));
       const y0=(first._y-first._k/2)*G.rowH,y1=(last._y+last._k/2)*G.rowH,x1=G.W+(opts.showTips?G.labelMax+14:8);
       if(r.bg){if(labelsOnly(r))hlBand(info.lv,r.bg);else out.bg.push(`<rect x="${f2(nx-6)}" y="${f2(y0)}" width="${f2(x1-nx+6)}" height="${f2(y1-y0)}" rx="5" fill="${r.bg}" fill-opacity="0.2"/>`)}
-      if(r.label){const bx=x1+8;out.extra.push(`<line x1="${bx}" y1="${f2(y0+2)}" x2="${bx}" y2="${f2(y1-2)}" stroke="${r.bg||th.accent}" stroke-width="4" stroke-linecap="round"/><text x="${bx+8}" y="${f2((y0+y1)/2)}" dy="0.35em" font-size="${fs+1}" font-weight="600" fill="${r.bg||th.text}" font-family="${fontFam}">${esc(r.label)}</text>`)}
+      if(r.label){const bx=x1+8;out.extra.push(`<line x1="${bx}" y1="${f2(y0+2)}" x2="${bx}" y2="${f2(y1-2)}" stroke="${r.lc||r.bg||th.accent}" stroke-width="4" stroke-linecap="round"/><text x="${bx+8}" y="${f2((y0+y1)/2)}" dy="0.35em" font-size="${fs+1}" font-weight="600" fill="${r.lc||r.bg||th.text}" font-family="${fontFam}">${esc(r.label)}</text>`)}
     }else if(L==="circ"){
       const st=G.spanR/G.rows,a0=first._a-st*first._k/2,a1=last._a+st*last._k/2;
       const ri=Math.max(0,Math.min(...info.max.map(m=>startOf(m)?(m.parent._r+m._r)/2:m._r))-6),ro=outerR,large=(a1-a0)>Math.PI?1:0;
       const [x0,y0]=polar(ro,a0),[x1,y1]=polar(ro,a1),[x2,y2]=polar(ri,a1),[x3,y3]=polar(ri,a0);
       if(r.bg){if(labelsOnly(r))hlBand(info.lv,r.bg);else out.bg.push(`<path d="M${f2(x0)},${f2(y0)}A${f2(ro)},${f2(ro)} 0 ${large} 1 ${f2(x1)},${f2(y1)}L${f2(x2)},${f2(y2)}A${f2(ri)},${f2(ri)} 0 ${large} 0 ${f2(x3)},${f2(y3)}Z" fill="${r.bg}" fill-opacity="0.2"/>`)}
-      if(r.label){const rb=ro+8,c=r.bg||th.accent;const [p0x,p0y]=polar(rb,a0+st*0.2),[p1x,p1y]=polar(rb,a1-st*0.2);
+      if(r.label){const rb=ro+8,c=r.lc||r.bg||th.accent;const [p0x,p0y]=polar(rb,a0+st*0.2),[p1x,p1y]=polar(rb,a1-st*0.2);
         out.extra.push(`<path d="M${f2(p0x)},${f2(p0y)}A${f2(rb)},${f2(rb)} 0 ${large} 1 ${f2(p1x)},${f2(p1y)}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`);
         const am=(a0+a1)/2,[tx,ty]=polar(rb+10,am),flip=Math.cos(am)<0,deg=am*180/Math.PI+(flip?180:0);
-        out.extra.push(`<text transform="translate(${f2(tx)},${f2(ty)}) rotate(${f2(deg)})" text-anchor="${flip?"end":"start"}" dy="0.35em" font-size="${fs+1}" font-weight="600" fill="${r.bg||th.text}" font-family="${fontFam}">${esc(r.label)}</text>`)}
+        out.extra.push(`<text transform="translate(${f2(tx)},${f2(ty)}) rotate(${f2(deg)})" text-anchor="${flip?"end":"start"}" dy="0.35em" font-size="${fs+1}" font-weight="600" fill="${r.lc||r.bg||th.text}" font-family="${fontFam}">${esc(r.label)}</text>`)}
     }});
   // branches
   const pathFor=(c)=>{const p=c.parent;
@@ -1194,7 +1194,7 @@ function renderRangeCard(){
     <details class="tiplist"><summary>Tip names (${tips.length})</summary><textarea readonly id="tipNames" aria-label="Tip names">${esc(tips.map(x=>x.name).join("\n"))}</textarea>
       <div class="acts"><button class="btn" type="button" data-sel="copyNames">Copy names</button>${ids.length?`<button class="btn" type="button" data-sel="copyIds">Copy IDs (${ids.length})</button>`:""}</div></details>`;
   c.hidden=false;
-  $("#rangeLabel").addEventListener("change",e=>{pushUndo();ensureRange().label=e.target.value.trim()||undefined;cleanupRanges();afterChange()});
+  $("#rangeLabel").addEventListener("change",e=>{pushUndo();{const rr=ensureRange();rr.label=e.target.value.trim()||undefined;rr.tax=undefined}cleanupRanges();afterChange()});
   bindHlCard(()=>{const rr=findRange();return rr&&rr.bg});
   $("#selLegend").addEventListener("change",e=>{const col=m0.lc||m0.color;if(!col){toast("Choose a colour first, then name it");return}
     pushUndo();const nm=e.target.value.trim(),i=legend.findIndex(g=>g.color===col);
@@ -1270,7 +1270,7 @@ function renderSel(){
     ${leaf?"":`<details class="tiplist"${n.collapsed?" open":""}><summary>Tip names (${t})</summary><textarea readonly id="tipNames" aria-label="Tip names">${esc(tips.map(x=>x.name).join("\n"))}</textarea>
       <div class="acts"><button class="btn" type="button" data-sel="copyNames">Copy names</button>${ids.length?`<button class="btn" type="button" data-sel="copyIds">Copy IDs (${ids.length})</button>`:""}</div></details>`}`;
   c.hidden=false;
-  const inp=$("#cladeLabel");if(inp)inp.addEventListener("change",()=>{pushUndo();n.label=inp.value.trim()||undefined;afterChange()});
+  const inp=$("#cladeLabel");if(inp)inp.addEventListener("change",()=>{pushUndo();n.label=inp.value.trim()||undefined;n.taxLabel=undefined;afterChange()});
   bindHlCard(()=>n.bg);
   bindLabelStyle(leaf?[n]:tips);
   const rn=$("#tipRename");if(rn)rn.addEventListener("change",()=>renameTip(n,rn.value));
@@ -1319,20 +1319,28 @@ function groupBlocks(tipGroup){const pure=new Map();
   (function up(n){if(!n.children.length){pure.set(n,tipGroup.get(n)||null);return}n.children.forEach(up);
     const g=pure.get(n.children[0]);pure.set(n,g&&n.children.every(c=>pure.get(c)===g)?g:null)})(root);
   const blocks=new Map();each(root,n=>{const g=pure.get(n);if(g&&!(n.parent&&pure.get(n.parent)===g)){if(!blocks.has(g))blocks.set(g,[]);blocks.get(g).push(n)}});return blocks}
+function apiMRCA2(tips){const want=new Set(tips);let a=tips[0];const inside=n=>{const s=new Set(tipsOf(n));return tips.every(t=>s.has(t))};while(a&&!inside(a))a=a.parent;return a}
 const biggest=bl=>bl.slice().sort((a,b)=>tipsOf(b).length-tipsOf(a).length)[0];
 function applyTaxonomy(){if(!root)return;const table=taxTableMap();if(!table.size){$("#taxMsg").textContent="Add at least one line such as: Chironomus, Chironominae";return}
   const tipGroup=new Map(),tipGenus=new Map();let unknown=0;
   tipsOf(root).forEach(t=>{const g=genusOf(t.name),grp=table.get(String(g).toLowerCase());if(grp){tipGroup.set(t,grp);tipGenus.set(t,g)}else unknown++});
   if(!tipGroup.size){$("#taxMsg").textContent="None of the genera in the list match tips in this tree.";return}
   pushUndo();const both=$("#taxMode").value==="both",R=rankName(),blocks=groupBlocks(tipGroup),label=$("#taxLabels").checked;
-  each(root,n=>{n.bg=undefined;n.hlMode=undefined});
+  // remove what an earlier "Colour the tree" added, so a corrected list doesn't leave old names behind
+  each(root,n=>{n.bg=undefined;n.hlMode=undefined;if(n.taxLabel){n.label=undefined;n.taxLabel=undefined}});ranges=ranges.filter(r=>!r.tax);
   if(both){groupColours(tipGenus,true);opts.legendTitle="Genus";
     const groups=[...blocks.keys()].sort(),cols=groups.length<=HL_COLS.length?HL_COLS:makeColours(groups.length);
     hlLegend=groups.map((g,i)=>({name:g,color:cols[i%cols.length]}));
     groups.forEach((g,i)=>blocks.get(g).forEach(n=>n.bg=cols[i%cols.length]));
     opts.hlTitle=R;opts.showHlLegend=true}
   else{groupColours(tipGroup,false);opts.legendTitle=R;hlLegend=[]}
-  if(label)blocks.forEach((bl,g)=>{const big=biggest(bl);if(big.children.length&&!big.label)big.label=g});
+  if(label){const colOf=g=>(hlLegend.find(e=>e.name===g)||legend.find(e=>e.name===g)||{}).color;
+    // a group can fall into several parts; each run of neighbouring tips gets its own name and bar
+    const order=tipsOf(root),runs=[];let cur=null;
+    order.forEach(t=>{const g=tipGroup.get(t);if(g&&cur&&cur.g===g)cur.tips.push(t);else{cur=g?{g,tips:[t]}:null;if(cur)runs.push(cur)}});
+    runs.forEach(({g,tips})=>{const a=apiMRCA2(tips);
+      if(a&&a.children.length&&tipsOf(a).length===tips.length){if(!a.label||a.taxLabel){a.label=g;a.taxLabel=true}}
+      else ranges.push({a:tips[0].id,b:tips[tips.length-1].id,label:g,lc:colOf(g),tax:true})})}
   opts.showLegend=true;syncControls();afterChange();
   const nG=blocks.size;$("#taxMsg").textContent=`Coloured ${tipGroup.size} tips in ${nG} ${R.toLowerCase()} group${nG===1?"":"s"}${unknown?`; ${unknown} tips have a genus that isn't in the list (left as they were)`:""}.`;
   toast(`Coloured by ${R.toLowerCase()}`)}
@@ -1536,8 +1544,8 @@ function editOnTree(el,value,commit){if(editBox)editBox.remove();
   inp.addEventListener("blur",()=>fin(true))}
 function editTarget(el){
   if(el.classList.contains("tip")){const n=byId(+el.dataset.id);if(n&&!n.collapsed){editOnTree(el,disp(n),v=>renameTip(n,v));return true}
-    if(n&&n.collapsed){editOnTree(el,n.label||"",v=>{pushUndo();n.label=v.trim()||undefined;afterChange()});return true}}
-  if(el.classList.contains("clabel")){const n=byId(+el.dataset.id);if(n){editOnTree(el,n.label||"",v=>{pushUndo();n.label=v.trim()||undefined;afterChange()});return true}}
+    if(n&&n.collapsed){editOnTree(el,n.label||"",v=>{pushUndo();n.label=v.trim()||undefined;n.taxLabel=undefined;afterChange()});return true}}
+  if(el.classList.contains("clabel")){const n=byId(+el.dataset.id);if(n){editOnTree(el,n.label||"",v=>{pushUndo();n.label=v.trim()||undefined;n.taxLabel=undefined;afterChange()});return true}}
   const lg=el.getAttribute("data-leg");if(lg){const [k,i]=lg.split(":"),list=k==="h"?hlLegend:legend,tk=k==="h"?"hlTitle":"legendTitle";
     if(i==="t")editOnTree(el,opts[tk]||"",v=>{opts[tk]=v.trim();syncControls();afterChange()});
     else if(list[+i])editOnTree(el,list[+i].name,v=>{const nm=v.trim();if(!nm)return;pushUndo();const e0=list[+i];if(e0.taxon&&words(nm)[0]!==words(e0.name)[0])e0.taxon=false;e0.name=nm;afterChange()});

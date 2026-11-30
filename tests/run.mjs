@@ -7,8 +7,10 @@ import { fileURLToPath } from "node:url";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const files = fs.readdirSync(dir).filter(f => f.endsWith(".test.mjs")).sort().map(f => path.join(dir, f));
-// Count tests up front so the bar knows the total
-const total = files.reduce((n, f) => n + (fs.readFileSync(f, "utf8").match(/^test\(/gm) || []).length, 0);
+// Count tests up front so the bar knows the total (a test written inside a loop counts once per loop item)
+const countTests = src => (src.match(/^\s*test\(/gm) || []).length +
+  [...src.matchAll(/for \(const \[[^\]]*\] of (\[\[[\s\S]*?\]\])\) \{\s*\n\s*test\(/g)].reduce((n, m) => n + (m[1].match(/\],\s*\[/g) || []).length, 0);
+const total = files.reduce((n, f) => n + countTests(fs.readFileSync(f, "utf8")), 0);
 
 const tty = process.stdout.isTTY;
 const start = Date.now();

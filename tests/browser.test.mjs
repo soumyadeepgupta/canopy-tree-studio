@@ -166,6 +166,7 @@ test("main app: genus + subfamily colouring gives two legends and splits a non-m
   await page.fill("#taxTable", MIDGE_TABLE);
   await page.selectOption("#taxMode", "both");
   await page.click("#taxApply");
+  await page.waitForTimeout(200);
   const colourLegend = await page.$$eval('[data-deco="legend"] [data-leg^="c:"]', els => els.filter(e => e.getAttribute("data-leg") !== "c:t").map(e => e.textContent));
   const hlLegend = await page.$$eval('[data-deco="hlegend"] [data-leg^="h:"]', els => els.map(e => e.textContent));
   assert.deepEqual(colourLegend.sort(), ["Chironomus", "Cricotopus", "Orthocladius", "Procladius", "Tanypus", "Tanytarsus"]);
@@ -185,6 +186,7 @@ test("main app: subfamily-only colouring and the list-my-genera helper", { skip 
   await page.fill("#taxTable", MIDGE_TABLE);
   await page.selectOption("#taxMode", "group");
   await page.click("#taxApply");
+  await page.waitForTimeout(200);
   const legend = await page.$$eval('[data-deco="legend"] text', els => els.map(e => e.textContent));
   assert.deepEqual(legend, ["Subfamily", "Chironominae", "Orthocladiinae", "Tanypodinae"]);
   assert.equal(await page.locator('[data-deco="hlegend"]').count(), 0);
@@ -213,6 +215,7 @@ test("main app: a highlight can cover only the tip labels", { skip }, async () =
   await page.fill("#taxTable", MIDGE_TABLE); await page.selectOption("#taxMode", "both"); await page.click("#taxApply");
   const wholeArea = await page.$$eval('#core [fill-opacity="0.2"]', els => els.reduce((a, e) => { const r = e.getBBox(); return a + r.width * r.height; }, 0));
   await page.selectOption("#hlMode", "labels");
+  await page.waitForFunction(w => [...document.querySelectorAll('#core [fill-opacity="0.2"]')].reduce((a, e) => { const r = e.getBBox(); return a + r.width * r.height; }, 0) !== w, wholeArea);
   const labelArea = await page.$$eval('#core [fill-opacity="0.2"]', els => els.reduce((a, e) => { const r = e.getBBox(); return a + r.width * r.height; }, 0));
   assert.ok(labelArea > 0 && labelArea < wholeArea, `labels-only area ${labelArea} is smaller than whole-clade area ${wholeArea}`);
   assert.deepEqual(errors, []);
@@ -224,6 +227,7 @@ test("main app: tip labels can be bold and use another font, and the setting is 
   await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(400);
   await page.click('.tabs button[data-tab="labels"]');
   await page.check("#tipBold"); await page.selectOption("#tipFont", "times");
+  await page.waitForFunction(() => /Times/.test(document.querySelector("text.tip").getAttribute("font-family")));
   const tip = page.locator("text.tip").first();
   assert.equal(await tip.getAttribute("font-weight"), "700");
   assert.match(await tip.getAttribute("font-family"), /Times New Roman/);
@@ -249,3 +253,112 @@ test("main app: one tip's label style overrides the general settings, and resets
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+/* ---------- beta 1.3.0-beta.2 ---------- */
+async function openBeta(tree) {
+  const { page, errors } = await open("beta/index.html");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload(); await page.waitForTimeout(400);
+  if (tree) { await page.evaluate(t => canopyAPI.loadText(t, "test"), tree); await page.waitForTimeout(200); }
+  return { page, errors };
+}
+
+test("beta: the large circular example opens fully coloured, with a superfamily highlight legend", { skip }, async () => {
+  const { page, errors } = await openBeta();
+  await page.evaluate(() => canopyAPI.setOpts({ layout: "radial", showTips: false }));
+  await page.click("#loadExampleBig");
+  const p = await page.evaluate(() => JSON.parse(canopyAPI.projectJSON()));
+  assert.equal(p.opts.layout, "circ");
+  assert.equal(p.opts.showTips, true, "earlier settings are reset");
+  assert.equal(p.tracks.length, 5);
+  assert.deepEqual(p.hlLegend.map(e => e.name), ["Silvacoloidea", "Aquatiloidea"]);
+  assert.equal((await page.evaluate(() => canopyAPI.state())).tips, 400);
+  assert.equal(await page.locator("#undo").isDisabled(), true);
+  await page.click("#loadExample");
+  const q = await page.evaluate(() => JSON.parse(canopyAPI.projectJSON()));
+  assert.equal(q.hlLegend.length, 0, "a new tree starts with an empty highlight legend");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("beta: genus + subfamily colouring with two legends, saved in project files", { skip }, async () => {
+  const { page, errors } = await openBeta(MIDGE_TREE);
+  await page.click('.tabs button[data-tab="colour"]');
+  await page.fill("#taxTable", MIDGE_TABLE); await page.selectOption("#taxMode", "both"); await page.click("#taxApply");
+  await page.waitForTimeout(200);
+  const hl = await page.$$eval('[data-deco="hlegend"] [data-leg^="h:"]', els => els.map(e => e.textContent));
+  assert.deepEqual(hl, ["Subfamily", "Chironominae", "Orthocladiinae", "Tanypodinae"]);
+  const json = await page.evaluate(() => canopyAPI.projectJSON());
+  await page.evaluate(() => canopyAPI.loadText("((A:1,B:1):1,C:2);", "other"));
+  await page.evaluate(j => canopyAPI.loadProject(JSON.parse(j)), json);
+  assert.equal(await page.locator('[data-deco="hlegend"] [data-leg^="h:"]').count(), 4, "highlight legend comes back with the project");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("beta: renaming on the tree keeps the original name for Restore original names", { skip }, async () => {
+  const { page, errors } = await openBeta(MIDGE_TREE);
+  const tip = () => page.locator("text.tip", { hasText: "tepperi" }).first();
+  for (let i = 0; i < 2; i++) { const b = await tip().boundingBox(); await page.mouse.click(b.x + 4, b.y + b.height / 2); await page.waitForTimeout(80); }
+  await page.fill(".onTreeEdit", "JN1.1 Chironomus newname"); await page.keyboard.press("Enter");
+  assert.equal(await page.locator("text.tip", { hasText: "newname" }).count(), 1);
+  const saved = await page.evaluate(() => JSON.parse(canopyAPI.projectJSON()).tree);
+  let orig = null; (function walk(n) { if (n.name === "JN1.1_Chironomus_newname") orig = n.orig; n.children.forEach(walk); })(saved);
+  assert.equal(orig, "JN1.1_Chironomus_tepperi");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("beta: per-tip label style and tip font", { skip }, async () => {
+  const { page, errors } = await openBeta(MIDGE_TREE);
+  await page.click('.tabs button[data-tab="labels"]'); await page.check("#italic"); await page.selectOption("#tipFont", "arial");
+  await page.waitForFunction(() => /Arial/.test(document.querySelector("text.tip").getAttribute("font-family")));
+  await page.waitForTimeout(200);
+  const b = await page.locator("text.tip", { hasText: "tepperi" }).first().boundingBox();
+  await page.mouse.click(b.x + 4, b.y + b.height / 2); await page.waitForTimeout(300);
+  await page.click("#selcard details.lstyle summary"); await page.selectOption("#lsIt", "none"); await page.selectOption("#lsB", "on");
+  await page.waitForTimeout(200);
+  const info = t => page.evaluate(x => { const e = [...document.querySelectorAll("text.tip")].find(y => y.textContent.includes(x)); return [e.getAttribute("font-weight"), e.getAttribute("font-family").split(",")[0], e.querySelectorAll("tspan[font-style=italic]").length]; }, t);
+  assert.deepEqual(await info("tepperi"), ["700", "Arial", 0]);
+  assert.deepEqual(await info("riparius"), [null, "Arial", 2]);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("main app: opening a new tree clears the highlight legend", { skip }, async () => {
+  const { page, errors } = await openMain(MIDGE_TREE);
+  await page.fill("#taxTable", MIDGE_TABLE); await page.selectOption("#taxMode", "both"); await page.click("#taxApply");
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('[data-deco="hlegend"]').count(), 1);
+  await page.click('.tabs button[data-tab="open"]'); await page.click("#loadExample"); await page.waitForTimeout(300);
+  assert.equal(await page.locator('[data-deco="hlegend"]').count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+/* ---------- subfamily labels: split groups, and re-applying a corrected list ---------- */
+// Orthocladiinae falls into two separate parts here: (Cricotopus,Orthocladius) and a Cricotopus inside Tanypodinae.
+// Tanypus and Procladius are neighbours in tip order, so Tanypodinae gets one bar spanning both.
+for (const [label, file] of [["main app", "index.html"], ["beta", "beta/index.html"]]) {
+  test(`${label}: every part of a split subfamily is named, and a corrected list leaves no old names`, { skip }, async () => {
+    const { page, errors } = await open(file);
+    await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(400);
+    await page.fill("#paste", MIDGE_TREE); await page.click("#loadPaste"); await page.waitForTimeout(300);
+    await page.click('.tabs button[data-tab="colour"]');
+    const names = () => page.$$eval("#core text", els => els.filter(e => !e.classList.contains("tip") && !e.closest("[data-deco]")).map(e => e.textContent).filter(t => /inae$/.test(t)).sort());
+    await page.fill("#taxTable", MIDGE_TABLE.replace(/Orthocladiinae/g, "Orthocladinae")); // misspelt first
+    await page.selectOption("#taxMode", "both"); await page.click("#taxApply"); await page.waitForTimeout(250);
+    assert.deepEqual(await names(), ["Chironominae", "Orthocladinae", "Orthocladinae", "Tanypodinae"]);
+    await page.fill("#taxTable", MIDGE_TABLE);                                                  // corrected
+    await page.click("#taxApply"); await page.waitForTimeout(250);
+    assert.deepEqual(await names(), ["Chironominae", "Orthocladiinae", "Orthocladiinae", "Tanypodinae"]);
+    // a label the user typed is kept when the colouring is applied again
+    await page.click("#fit"); await page.waitForTimeout(200);
+    await page.locator("text.clabel", { hasText: "Chironominae" }).first().click(); await page.waitForTimeout(150);
+    await page.fill("#cladeLabel", "My Chironominae"); await page.press("#cladeLabel", "Enter"); await page.waitForTimeout(150);
+    await page.click("#taxApply"); await page.waitForTimeout(250);
+    assert.ok((await page.$$eval("#core text", els => els.map(e => e.textContent))).includes("My Chironominae"));
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+}
